@@ -2,14 +2,16 @@
 
 A responsive React + Vite frontend concept for a multi-industry recruitment and placement consultancy. The brand name, contact details, job records and images are placeholders and should be replaced before production.
 
-## Included in this first visual version
+## Included in this multi-page version
 
 - Responsive premium corporate layout (orange + navy)
-- Homepage, industry specialisations, services and contact sections
-- Searchable job listings with industry, location and experience filters
-- Job detail modal and candidate-interest form (demo only; no API call yet)
+- Multi-page React Router architecture (`react-router-dom`) with SPA fallback (`public/_redirects`)
+- Pages: Home (`/`), About (`/about`), Services (`/services`), Industries (`/industries`), Job Board (`/jobs`), Job Detail (`/jobs/:id`), Candidate Hub (`/candidates`), Employer Hub (`/employers`), Insights & Salary Guide (`/insights`), Contact (`/contact`), Privacy & Terms (`/privacy`), and 404 fallback
+- Dual-audience homepage gateway for job seekers and employers, interactive quick search, and insights preview
+- Searchable job listings with industry, location, experience, work mode filters and sorting
+- Shareable job detail pages plus quick-view modal and global candidate registration modal
 - Employer job-order form that opens WhatsApp with a prefilled message
-- Mobile navigation and responsive layouts
+- Mobile navigation and responsive layouts across desktop, tablet and mobile
 
 ## Requirements
 
@@ -50,10 +52,15 @@ The production website is generated in `dist/`. Deploy that directory to a stati
 
 ```text
 src/
-  App.jsx          Main page sections, job explorer and forms
+  components/      Reusable layout, header, footer, modals, forms and UI pieces
+  context/         Shared modal state context (candidate & job quick-view modals)
+  data/            Centralised jobs, services, industries, insights and FAQ data
+  pages/           Dedicated route pages (Home, About, Services, Industries, Jobs, etc.)
+  styles/          Extended multi-page styling layered over base design tokens
+  App.jsx          Route definitions with React Router
   main.jsx         React entry point
-  styles.css       Responsive styling and design tokens
-public/            Static assets
+  styles.css       Core responsive styling and design tokens
+public/            Static assets and SPA _redirects file
 .env.example       Environment variable template
 ```
 
