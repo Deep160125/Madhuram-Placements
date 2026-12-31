@@ -178,11 +178,11 @@ export default function HomePage() {
                 Browse verified roles across Gujarat and remote India, get practical interview guidance, or submit your CV to stay ahead of new openings.
               </p>
               <div className="gateway-actions">
-                <Link to="/jobs" className="button button-orange">
-                  Browse open roles <ArrowRight size={16} />
+                <Link to="/candidates" className="button button-orange">
+                  Visit candidate hub <ArrowRight size={16} />
                 </Link>
-                <Link to="/candidates" className="text-button">
-                  Visit candidate hub <ArrowUpRight size={15} />
+                <Link to="/jobs" className="text-button">
+                  Browse open roles <ArrowUpRight size={15} />
                 </Link>
               </div>
             </article>
