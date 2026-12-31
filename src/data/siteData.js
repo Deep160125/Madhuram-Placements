@@ -1,5 +1,5 @@
 export const brandInfo = {
-  name: 'Madhuram Placements',
+  name: 'Madhuram Jobs',
   tagline: 'CAREER PARTNERS',
   headline: 'Connecting Talent. Creating Opportunities.',
   location: 'Vadodara, Gujarat, India',
@@ -651,7 +651,7 @@ export const candidateFaqs = [
     answer: 'Submit your profile through Candidate Registration anyway. New requirements frequently come in across Banking, Insurance, IT, Sales, HR and Operations before being posted.',
   },
   {
-    question: 'Can freshers apply through Madhuram Placements?',
+    question: 'Can freshers apply through Madhuram Jobs?',
     answer: 'Yes. We actively support entry-level and fresher candidates alongside experienced professionals across Gujarat and selected remote opportunities.',
   },
   {

@@ -15,7 +15,7 @@ export default function AboutPage() {
   return (
     <>
       <PageHero
-        eyebrow="ABOUT MADHURAM PLACEMENTS"
+        eyebrow="ABOUT MADHURAM JOBS"
         title="Connecting people with purpose and"
         highlight="teams with momentum."
         description="We are a people-first placement consultancy helping organisations across Gujarat and remote India build dependable teams — and helping professionals find roles where they can truly grow."
@@ -46,7 +46,7 @@ export default function AboutPage() {
               Great hiring rarely happens through keyword matching alone. It starts with listening carefully to what a business genuinely needs and understanding what motivates a candidate beyond a job title.
             </p>
             <p>
-              Based in Vadodara and serving hubs including Ahmedabad, Surat, Anand and remote roles, Madhuram Placements bridges ambition and opportunity through structured screening, candid communication and hands-on coordination.
+              Based in Vadodara and serving hubs including Ahmedabad, Surat, Anand and remote roles, Madhuram Jobs bridges ambition and opportunity through structured screening, candid communication and hands-on coordination.
             </p>
           </div>
         </div>

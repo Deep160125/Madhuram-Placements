@@ -100,7 +100,7 @@ export default function ContactPage() {
               {hasWhatsapp && (
                 <a
                   className="button button-green contact-wa-btn"
-                  href={`https://wa.me/${ownerWhatsapp}?text=${encodeURIComponent('Hello, I would like to connect with Madhuram Placements.')}`}
+                  href={`https://wa.me/${ownerWhatsapp}?text=${encodeURIComponent('Hello, I would like to connect with Madhuram Jobs.')}`}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
