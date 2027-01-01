@@ -6,6 +6,20 @@ import Footer from './Footer.jsx';
 import CandidateModal from './CandidateModal.jsx';
 import JobDetailsModal from './JobDetailsModal.jsx';
 import { useModals } from '../context/ModalContext.jsx';
+import { notFoundSeoMeta, routeSeoMeta } from '../data/seoMeta.js';
+import { applyPageMeta } from '../utils/seo.js';
+
+function RouteSeoMeta() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    const normalizedPath = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+    if (normalizedPath.startsWith('/jobs/')) return;
+    applyPageMeta(routeSeoMeta[normalizedPath] || notFoundSeoMeta);
+  }, [pathname]);
+
+  return null;
+}
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -36,6 +50,7 @@ export default function Layout() {
 
   return (
     <div className="site-shell">
+      <RouteSeoMeta />
       <ScrollToTop />
       <Header />
       <main className="site-main">

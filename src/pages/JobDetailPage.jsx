@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -15,11 +15,17 @@ import JobCard from '../components/JobCard.jsx';
 import CtaBanner from '../components/CtaBanner.jsx';
 import { jobs } from '../data/siteData.js';
 import { useModals } from '../context/ModalContext.jsx';
+import { buildJobSeoMeta } from '../data/seoMeta.js';
+import { applyPageMeta } from '../utils/seo.js';
 
 export default function JobDetailPage() {
   const { id } = useParams();
   const { openCandidateModal, openJobModal } = useModals();
   const job = jobs.find((j) => String(j.id) === id || j.slug === id);
+
+  useEffect(() => {
+    applyPageMeta(buildJobSeoMeta(job));
+  }, [job]);
 
   if (!job) {
     return (
