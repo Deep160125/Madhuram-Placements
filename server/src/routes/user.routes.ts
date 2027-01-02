@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/auth.middleware.ts';
-import { ReferralModel, UserModel, UserProfileModel } from '../models/index.ts';
+import { CandidateIdentityModel, ReferralModel, UserModel, UserProfileModel } from '../models/index.ts';
 import { USER_CAPABILITIES, USER_ROLES, type UserCapability } from '../models/roles.ts';
 import { normalizeEmail, normalizeMobile, serializeSafeUser } from '../utils/security.ts';
 import { updateProfileSchema } from '../utils/validation.ts';
@@ -137,6 +137,24 @@ router.patch('/me/profile', requireAuth, async (req: AuthenticatedRequest, res) 
     { userId: user._id },
     { $set: profileUpdate },
     { new: true, upsert: true }
+  );
+
+  // Keep CandidateIdentity in sync if this account already has a candidate record
+  const candidateSync: Record<string, unknown> = { fullName: user.fullName };
+  if (data.city !== undefined) candidateSync.currentCity = data.city || undefined;
+  if (data.state !== undefined) candidateSync.state = data.state || undefined;
+  if (data.preferredIndustry !== undefined) {
+    candidateSync.preferredIndustry = data.preferredIndustry || undefined;
+  }
+  if (data.linkedinUrl !== undefined) {
+    candidateSync.linkedinUrl = data.linkedinUrl || undefined;
+  }
+  if (data.totalExperienceYears !== undefined) {
+    candidateSync.totalExperienceYears = data.totalExperienceYears ?? undefined;
+  }
+  await CandidateIdentityModel.updateOne(
+    { userId: user._id },
+    { $set: candidateSync }
   );
 
   res.json({

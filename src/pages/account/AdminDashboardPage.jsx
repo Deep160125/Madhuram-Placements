@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Download, ShieldCheck } from 'lucide-react';
+import { Download, Eye, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import PageHero from '../../components/PageHero.jsx';
 import Seo from '../../components/common/Seo.jsx';
+import ResumePreviewModal from '../../components/cv/ResumePreviewModal.jsx';
 import { apiRequest, downloadAuthorizedBlob } from '../../services/auth/authApi.ts';
 import { useAuth } from '../../context/AuthContext.tsx';
 
@@ -21,6 +22,7 @@ export default function AdminDashboardPage() {
   const [referralNotes, setReferralNotes] = useState('');
   const [users, setUsers] = useState([]);
   const [selectedCandidate, setSelectedCandidate] = useState(null);
+  const [previewTarget, setPreviewTarget] = useState(null);
   const [crmIdInput, setCrmIdInput] = useState('');
   const [notesInput, setNotesInput] = useState('');
   const [message, setMessage] = useState('');
@@ -426,18 +428,36 @@ export default function AdminDashboardPage() {
                   <span>
                     <b>{r.originalFileName}</b> {r.isCurrent ? '(Current)' : '(History)'} · SHA-256: <code>{String(r.sha256Hash).slice(0, 14)}…</code>
                   </span>
-                  <button
-                    type="button"
-                    className="outline-button"
-                    onClick={() =>
-                      downloadAuthorizedBlob(
-                        `/api/admin/candidates/${selectedCandidate.candidate._id}/resumes/${r._id}/download`,
-                        r.originalFileName
-                      )
-                    }
-                  >
-                    <Download size={13} /> Download CV
-                  </button>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      className="outline-button pdf-action-btn"
+                      onClick={() =>
+                        setPreviewTarget({
+                          title: `${selectedCandidate.candidate.fullName} — ${r.originalFileName}`,
+                          fileName: r.originalFileName,
+                          mimeType: r.mimeType,
+                          fileSize: r.fileSize,
+                          uploadedAt: r.uploadedAt,
+                          downloadPath: `/api/admin/candidates/${selectedCandidate.candidate._id}/resumes/${r._id}/download`,
+                        })
+                      }
+                    >
+                      <Eye size={13} /> Preview CV
+                    </button>
+                    <button
+                      type="button"
+                      className="outline-button pdf-action-btn"
+                      onClick={() =>
+                        downloadAuthorizedBlob(
+                          `/api/admin/candidates/${selectedCandidate.candidate._id}/resumes/${r._id}/download`,
+                          r.originalFileName
+                        )
+                      }
+                    >
+                      <Download size={13} /> Download CV
+                    </button>
+                  </div>
                 </div>
               ))}
 
@@ -470,6 +490,16 @@ export default function AdminDashboardPage() {
           )}
         </div>
       </section>
+      <ResumePreviewModal
+        open={Boolean(previewTarget)}
+        onClose={() => setPreviewTarget(null)}
+        title={previewTarget?.title || 'Resume Preview'}
+        fileName={previewTarget?.fileName || ''}
+        mimeType={previewTarget?.mimeType || ''}
+        fileSize={previewTarget?.fileSize || 0}
+        uploadedAt={previewTarget?.uploadedAt || null}
+        downloadPath={previewTarget?.downloadPath || ''}
+      />
     </>
   );
 }

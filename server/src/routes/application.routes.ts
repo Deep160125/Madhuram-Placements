@@ -46,10 +46,12 @@ router.post('/', async (req: AuthenticatedRequest, res) => {
     ? await ResumeRecordModel.findOne({
         _id: parsed.data.resumeRecordId,
         candidateIdentityId: identity._id,
+        deletedByUserAt: null,
       }).lean()
     : await ResumeRecordModel.findOne({
         candidateIdentityId: identity._id,
         isCurrent: true,
+        deletedByUserAt: null,
       }).lean();
 
   if (!resume) {
@@ -108,7 +110,9 @@ router.post('/', async (req: AuthenticatedRequest, res) => {
         jobId: application.jobId,
         jobTitle: application.jobTitleSnapshot,
         company: application.companySnapshot ?? '',
+        resumeRecordId: resume._id.toString(),
         resumeFileName: resume.originalFileName,
+        resumeMimeType: resume.mimeType,
         applicationSubmittedAt: application.applicationSubmittedAt,
         applicationStatus: application.applicationStatus,
       },
@@ -141,22 +145,30 @@ router.get('/me', async (req: AuthenticatedRequest, res) => {
   }
 
   const apps = await CandidateApplicationModel.find({ candidateIdentityId: identity._id })
-    .populate('resumeRecordId', 'originalFileName')
+    .populate('resumeRecordId', 'originalFileName mimeType')
     .sort({ applicationSubmittedAt: -1 })
     .lean();
 
   res.json({
     ok: true,
-    applications: apps.map((a) => ({
-      id: a._id.toString(),
-      jobId: a.jobId,
-      jobTitle: a.jobTitleSnapshot,
-      company: a.companySnapshot ?? '',
-      resumeFileName:
-        (a.resumeRecordId as { originalFileName?: string } | null)?.originalFileName ?? '',
-      applicationSubmittedAt: a.applicationSubmittedAt,
-      applicationStatus: a.applicationStatus,
-    })),
+    applications: apps.map((a) => {
+      const resumeObj = a.resumeRecordId as {
+        _id?: { toString(): string };
+        originalFileName?: string;
+        mimeType?: string;
+      } | null;
+      return {
+        id: a._id.toString(),
+        jobId: a.jobId,
+        jobTitle: a.jobTitleSnapshot,
+        company: a.companySnapshot ?? '',
+        resumeRecordId: resumeObj?._id?.toString() ?? '',
+        resumeFileName: resumeObj?.originalFileName ?? '',
+        resumeMimeType: resumeObj?.mimeType ?? '',
+        applicationSubmittedAt: a.applicationSubmittedAt,
+        applicationStatus: a.applicationStatus,
+      };
+    }),
   });
 });
 
@@ -175,13 +187,19 @@ router.get('/me/:applicationId', async (req: AuthenticatedRequest, res) => {
     _id: req.params.applicationId,
     candidateIdentityId: identity._id,
   })
-    .populate('resumeRecordId', 'originalFileName')
+    .populate('resumeRecordId', 'originalFileName mimeType')
     .lean();
 
   if (!app) {
     res.status(404).json({ ok: false, message: 'Application not found.' });
     return;
   }
+
+  const resumeObj = app.resumeRecordId as {
+    _id?: { toString(): string };
+    originalFileName?: string;
+    mimeType?: string;
+  } | null;
 
   res.json({
     ok: true,
@@ -190,8 +208,9 @@ router.get('/me/:applicationId', async (req: AuthenticatedRequest, res) => {
       jobId: app.jobId,
       jobTitle: app.jobTitleSnapshot,
       company: app.companySnapshot ?? '',
-      resumeFileName:
-        (app.resumeRecordId as { originalFileName?: string } | null)?.originalFileName ?? '',
+      resumeRecordId: resumeObj?._id?.toString() ?? '',
+      resumeFileName: resumeObj?.originalFileName ?? '',
+      resumeMimeType: resumeObj?.mimeType ?? '',
       applicationSubmittedAt: app.applicationSubmittedAt,
       applicationStatus: app.applicationStatus,
     },

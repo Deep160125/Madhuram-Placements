@@ -1,13 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, BriefcaseBusiness, Clock3, MapPin } from 'lucide-react';
+import { ArrowLeft, BriefcaseBusiness, Clock3, LogIn, MapPin } from 'lucide-react';
 import PageHero from '../components/PageHero.jsx';
 import Seo from '../components/common/Seo.jsx';
 import CandidateApplicationForm from '../components/forms/CandidateApplicationForm.jsx';
+import IndeedApplyFlow from '../components/forms/IndeedApplyFlow.jsx';
+import { useAuth } from '../context/AuthContext.tsx';
 import { fetchJobBySlugOrId } from '../services/jobs/jobsService.ts';
 
 export default function ApplyPage() {
   const { jobId } = useParams();
+  const { isAuthenticated, loading: authLoading } = useAuth();
   const [job, setJob] = useState(null);
 
   useEffect(() => {
@@ -21,19 +24,23 @@ export default function ApplyPage() {
     <>
       <Seo
         title={`Apply – ${titleLabel}`}
-        description="Submit your job application directly without creating an account. Resume upload validation preview wired for future CRM integration."
+        description="Choose your saved CV or upload a new CV, preview it in our built-in PDF viewer, and confirm your job application."
         canonicalPath={`/apply/${jobId || ''}`}
         noIndex
       />
 
       <PageHero
-        eyebrow="CANDIDATE APPLICATION · NO ACCOUNT REQUIRED"
+        eyebrow={
+          isAuthenticated
+            ? 'SMART APPLY · SELECT, PREVIEW & CONFIRM CV'
+            : 'CANDIDATE APPLICATION'
+        }
         title="Apply for"
         highlight={job ? job.title : 'this role.'}
         description={
           job
             ? `${job.company ? `${job.company} · ` : ''}${job.location}`
-            : 'Complete the application form below to share your details and resume.'
+            : 'Review your CV and confirm your application below.'
         }
         breadcrumbs={[
           { label: 'Find Jobs', to: '/jobs' },
@@ -75,22 +82,53 @@ export default function ApplyPage() {
               </>
             ) : (
               <p style={{ fontSize: 12.5, lineHeight: 1.7, color: 'var(--muted)', marginTop: 10 }}>
-                No matching job record was found for ID <b>{jobId}</b>, or you are submitting a general application. You can still test the validation flow here.
+                Job reference ID: <b>{jobId}</b>.
               </p>
             )}
-            <p style={{ fontSize: 11, lineHeight: 1.65, color: 'var(--muted)', margin: 0 }}>
-              Future CRM APIs: <code>createCandidate()</code> and <code>uploadResume()</code> are prepared inside <code>src/services/crm/crmClient.ts</code>.
-            </p>
+
+            {!authLoading && !isAuthenticated && (
+              <div style={{ marginTop: 16, paddingTop: 14, borderTop: '1px solid var(--line)' }}>
+                <p style={{ fontSize: 12, color: 'var(--navy)', fontWeight: 600, margin: '0 0 8px' }}>
+                  Already have an account?
+                </p>
+                <p style={{ fontSize: 11.5, color: 'var(--muted)', lineHeight: 1.6, margin: '0 0 10px' }}>
+                  Sign in to pick from your current or older saved CVs, preview PDFs inline, and submit with duplicate protection.
+                </p>
+                <Link
+                  to={`/login?next=${encodeURIComponent(`/apply/${jobId || ''}`)}`}
+                  className="button button-orange"
+                  style={{ width: '100%', justifyContent: 'center' }}
+                >
+                  <LogIn size={15} /> Sign In to Apply with Saved CV
+                </Link>
+              </div>
+            )}
           </aside>
 
           <div className="employer-form-card">
             <div className="form-card-heading">
               <div>
-                <span className="eyebrow">CANDIDATE DETAILS</span>
-                <h3>Submit your application</h3>
+                <span className="eyebrow">
+                  {isAuthenticated ? 'ACCOUNT APPLICATION' : 'QUICK PREVIEW APPLICATION'}
+                </span>
+                <h3>
+                  {isAuthenticated
+                    ? 'Confirm your CV & apply'
+                    : 'Submit your application'}
+                </h3>
               </div>
             </div>
-            <CandidateApplicationForm jobId={job?.id || jobId} jobTitle={job?.title || ''} />
+
+            {isAuthenticated ? (
+              <IndeedApplyFlow
+                jobId={job?.id || jobId}
+                jobTitle={job?.title || `Job Reference ${jobId || ''}`}
+                company={job?.company || ''}
+                location={job?.location || ''}
+              />
+            ) : (
+              <CandidateApplicationForm jobId={job?.id || jobId} jobTitle={job?.title || ''} />
+            )}
           </div>
         </div>
       </section>

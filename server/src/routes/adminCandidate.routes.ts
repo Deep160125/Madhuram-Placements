@@ -82,12 +82,15 @@ router.get('/candidates/:candidateId/resumes/:resumeId/download', async (req, re
 
   try {
     const buffer = await getCvStorage().read(record.storageKey);
+    const safeName = record.originalFileName.replace(/[^a-zA-Z0-9._-]/g, '_');
+    const inline = req.query.inline === '1' && record.mimeType === 'application/pdf';
     res.setHeader('Content-Type', record.mimeType);
     res.setHeader(
       'Content-Disposition',
-      `attachment; filename="${record.originalFileName.replace(/[^a-zA-Z0-9._-]/g, '_')}"`
+      `${inline ? 'inline' : 'attachment'}; filename="${safeName}"`
     );
     res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'no-store');
     res.send(buffer);
   } catch {
     res.status(404).json({ ok: false, message: 'Stored resume file could not be read.' });

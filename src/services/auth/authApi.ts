@@ -140,9 +140,34 @@ export async function downloadAuthorizedBlob(path: string, fallbackName: string)
   }
 }
 
+export async function fetchAuthorizedBlobUrl(
+  path: string
+): Promise<{ ok: boolean; url?: string; mimeType?: string; message?: string }> {
+  const headers: Record<string, string> = {};
+  if (inMemoryAccessToken) {
+    headers.Authorization = `Bearer ${inMemoryAccessToken}`;
+  }
+  try {
+    const res = await fetch(`${API_BASE}${path}`, {
+      method: 'GET',
+      headers,
+      credentials: 'include',
+    });
+    if (!res.ok) {
+      return { ok: false, message: 'Unable to load resume preview (unauthorized or missing).' };
+    }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    return { ok: true, url, mimeType: blob.type || res.headers.get('content-type') || '' };
+  } catch {
+    return { ok: false, message: 'Network error loading resume preview.' };
+  }
+}
+
 export async function uploadAuthorizedFormData<T = Record<string, unknown>>(
   path: string,
-  formData: FormData
+  formData: FormData,
+  method: 'POST' | 'PATCH' | 'PUT' = 'POST'
 ): Promise<ApiResponse<T>> {
   const headers: Record<string, string> = {};
   if (inMemoryAccessToken) {
@@ -150,7 +175,7 @@ export async function uploadAuthorizedFormData<T = Record<string, unknown>>(
   }
   try {
     const res = await fetch(`${API_BASE}${path}`, {
-      method: 'POST',
+      method,
       headers,
       credentials: 'include',
       body: formData,

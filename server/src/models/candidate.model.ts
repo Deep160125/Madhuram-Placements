@@ -157,6 +157,7 @@ export interface IResumeRecord {
   normalizedTextFingerprint?: string | null;
   isPublic: false;
   isCurrent: boolean;
+  deletedByUserAt?: Date | null;
   uploadedAt: Date;
   updatedAt: Date;
 }
@@ -192,6 +193,7 @@ const resumeRecordSchema = new Schema<IResumeRecord>(
     },
     isPublic: { type: Boolean, default: false, immutable: true },
     isCurrent: { type: Boolean, default: true, index: true },
+    deletedByUserAt: { type: Date, default: null, index: true },
   },
   {
     timestamps: { createdAt: 'uploadedAt', updatedAt: 'updatedAt' },

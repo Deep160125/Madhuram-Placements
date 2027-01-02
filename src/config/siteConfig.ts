@@ -50,6 +50,7 @@ export const isHirerWorkerConfigured = (): boolean =>
 
 export const ALLOWED_RESUME_EXTENSIONS = ['.pdf', '.doc', '.docx'] as const;
 export const MAX_RESUME_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
+export const MAX_SAVED_CVS = 4;
 
 export const buildWhatsappChatUrl = (message: string): string | null => {
   if (!siteConfig.contact.hasWhatsapp) return null;

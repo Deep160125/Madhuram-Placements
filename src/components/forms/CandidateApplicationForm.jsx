@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { ArrowRight, CheckCircle2, FileText, Info, Loader2, Upload, X } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Eye, FileText, Info, Loader2, Upload, X } from 'lucide-react';
+import ResumePreviewModal from '../cv/ResumePreviewModal.jsx';
 import {
   ALLOWED_RESUME_EXTENSIONS,
   isCrmConfigured,
@@ -33,6 +34,7 @@ export default function CandidateApplicationForm({
     consentAccepted: false,
   });
   const [resumeFile, setResumeFile] = useState(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
   const [resumeError, setResumeError] = useState('');
   const [uploadProgress, setUploadProgress] = useState(0);
   const [submitting, setSubmitting] = useState(false);
@@ -268,21 +270,40 @@ export default function CandidateApplicationForm({
             />
           </div>
           {resumeFile && (
-            <div className="resume-file-meta">
+            <div className="resume-file-meta" style={{ flexWrap: 'wrap' }}>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                 <FileText size={14} />
                 {resumeFile.name} ({formatFileSize(resumeFile.size)})
               </span>
-              <button
-                type="button"
-                onClick={clearFile}
-                aria-label="Remove selected file"
-                style={{ border: 0, background: 'none', color: '#64748b', display: 'grid', placeItems: 'center' }}
-              >
-                <X size={14} />
-              </button>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                <button
+                  type="button"
+                  onClick={() => setPreviewOpen(true)}
+                  className="quick-view-btn"
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: 'var(--navy)' }}
+                >
+                  <Eye size={13} /> Preview CV
+                </button>
+                <button
+                  type="button"
+                  onClick={clearFile}
+                  aria-label="Remove selected file"
+                  style={{ border: 0, background: 'none', color: '#64748b', display: 'grid', placeItems: 'center' }}
+                >
+                  <X size={14} />
+                </button>
+              </div>
             </div>
           )}
+          <ResumePreviewModal
+            open={previewOpen}
+            onClose={() => setPreviewOpen(false)}
+            title={resumeFile ? `Preview: ${resumeFile.name}` : 'Resume Preview'}
+            file={resumeFile}
+            fileName={resumeFile?.name || ''}
+            mimeType={resumeFile?.type || ''}
+            fileSize={resumeFile?.size || 0}
+          />
           {uploadProgress > 0 && submitting && (
             <div>
               <small style={{ fontSize: 10, color: 'var(--muted)' }}>

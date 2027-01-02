@@ -68,7 +68,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (refreshed.ok && refreshed.data.accessToken && refreshed.data.user) {
         setAccessToken(refreshed.data.accessToken);
         setUser(refreshed.data.user);
-        await refreshUser();
+        setLoading(false);
+        // Hydrate referral summary in the background without blocking initial render
+        refreshUser();
+        return;
       } else {
         setAccessToken(null);
         setUser(null);

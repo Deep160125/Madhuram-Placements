@@ -12,8 +12,11 @@ export const candidateProfileSchema = z
         return d.length >= 10 && d.length <= 15;
       }, 'Enter a valid 10–15 digit mobile number.')
       .optional(),
+    address: z.string().trim().max(300).optional().or(z.literal('')),
     currentCity: z.string().trim().max(100).optional().or(z.literal('')),
     state: z.string().trim().max(100).optional().or(z.literal('')),
+    country: z.string().trim().max(100).optional().or(z.literal('')),
+    currentLocation: z.string().trim().max(160).optional().or(z.literal('')),
     totalExperienceYears: z.number().min(0).max(60).nullable().optional(),
     currentEmploymentStatus: z
       .enum(['employed', 'unemployed', 'student', 'notice_period', 'freelance', ''])
@@ -22,7 +25,10 @@ export const candidateProfileSchema = z
     preferredJobRole: z.string().trim().max(140).optional().or(z.literal('')),
     preferredIndustry: z.string().trim().max(140).optional().or(z.literal('')),
     linkedinUrl: z.string().trim().max(300).optional().or(z.literal('')),
+    bio: z.string().trim().max(1200).optional().or(z.literal('')),
     additionalInfo: z.string().trim().max(2000).optional().or(z.literal('')),
+    selectedResumeId: z.string().trim().min(1).max(64).optional(),
+    replaceResumeId: z.string().trim().min(1).max(64).optional(),
   })
   .strict();
 
