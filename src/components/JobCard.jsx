@@ -1,8 +1,12 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Building2, Clock3, MapPin } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Building2, Clock3, MapPin } from 'lucide-react';
 
 export default function JobCard({ job, onQuickView }) {
+  const detailPath = `/jobs/${job.slug || job.id}`;
+  const applyPath = `/apply/${job.id}`;
+  const employmentType = job.employmentType || job.type || 'Full-time';
+
   return (
     <article className="job-card">
       <div className="job-card-top">
@@ -10,18 +14,20 @@ export default function JobCard({ job, onQuickView }) {
           <Building2 size={20} />
         </span>
         <div className="job-badges">
-          <span className="job-mode">{job.workMode}</span>
-          <span className="job-type">{job.type}</span>
+          {job.isDemo && <span className="job-mode">Demo</span>}
+          {job.workMode && <span className="job-mode">{job.workMode}</span>}
+          <span className="job-type">{employmentType}</span>
         </div>
       </div>
       <div>
         <h3>
-          <Link to={`/jobs/${job.id}`} className="job-title-link">
+          <Link to={detailPath} className="job-title-link">
             {job.title}
           </Link>
         </h3>
         <p className="company-name">
-          {job.company} · <span className="job-industry-label">{job.industry}</span>
+          {job.company ? `${job.company} · ` : ''}
+          <span className="job-industry-label">{job.industry}</span>
         </p>
       </div>
       <div className="job-meta">
@@ -36,8 +42,8 @@ export default function JobCard({ job, onQuickView }) {
       </div>
       <div className="job-bottom">
         <div>
-          <small>Indicative salary</small>
-          <strong>{job.salary}</strong>
+          <small>{job.salary ? 'Indicative salary' : 'Posted'}</small>
+          <strong>{job.salary || job.postedLabel || job.posted || 'Open'}</strong>
         </div>
         <div className="job-card-actions">
           {onQuickView && (
@@ -49,8 +55,11 @@ export default function JobCard({ job, onQuickView }) {
               Quick view
             </button>
           )}
-          <Link to={`/jobs/${job.id}`} className="text-button">
-            View details <ArrowUpRight size={16} />
+          <Link to={detailPath} className="quick-view-btn" style={{ color: 'var(--navy)' }}>
+            View Details <ArrowUpRight size={13} style={{ verticalAlign: 'middle' }} />
+          </Link>
+          <Link to={applyPath} className="text-button">
+            Apply Now <ArrowRight size={14} />
           </Link>
         </div>
       </div>

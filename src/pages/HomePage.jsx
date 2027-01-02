@@ -4,80 +4,96 @@ import {
   ArrowRight,
   ArrowUpRight,
   BookOpen,
-  Building2,
-  GraduationCap,
+  BriefcaseBusiness,
+  CheckCircle2,
   HeartHandshake,
+  Landmark,
   MapPin,
   Search,
   Sparkles,
   Target,
   UserCheck,
+  Building2,
 } from 'lucide-react';
-import {
-  consultancyHighlights,
-  industryDetails,
-  insightsArticles,
-  jobs,
-  locations,
-  processSteps,
-  testimonials,
-} from '../data/siteData.js';
+import Seo, {
+  buildOrganizationSchema,
+  buildWebSiteSchema,
+} from '../components/common/Seo.jsx';
 import Icon from '../components/Icon.jsx';
 import JobCard from '../components/JobCard.jsx';
-import CtaBanner from '../components/CtaBanner.jsx';
 import { useModals } from '../context/ModalContext.jsx';
+import { jobFilterOptions, mockJobs } from '../data/mockJobs.ts';
+import {
+  allIndustries,
+  bfsiSpecialisations,
+  coreServices,
+  insightArticles,
+  recruitmentProcess,
+  sampleTestimonials,
+  trustPillars,
+} from '../data/siteContent.ts';
+import { siteConfig } from '../config/siteConfig.ts';
 
 export default function HomePage() {
   const navigate = useNavigate();
   const { openJobModal } = useModals();
-  const [quickQuery, setQuickQuery] = useState('');
-  const [quickLocation, setQuickLocation] = useState('All locations');
 
-  const featuredJobs = jobs.filter((j) => j.featured).slice(0, 4);
+  const [keyword, setKeyword] = useState('');
+  const [industry, setIndustry] = useState('All industries');
+  const [location, setLocation] = useState('All locations');
 
-  const handleQuickSearch = (e) => {
+  const latestJobs = mockJobs.slice(0, 8);
+
+  const handleSearch = (e) => {
     e.preventDefault();
     const params = new URLSearchParams();
-    if (quickQuery.trim()) params.set('q', quickQuery.trim());
-    if (quickLocation !== 'All locations') params.set('location', quickLocation);
+    if (keyword.trim()) params.set('keyword', keyword.trim());
+    if (industry !== 'All industries') params.set('industry', industry);
+    if (location !== 'All locations') params.set('location', location);
     const qs = params.toString();
     navigate(qs ? `/jobs?${qs}` : '/jobs');
   };
 
   return (
     <>
-      {/* Hero */}
+      <Seo
+        description="Established in 2015, Madhuram Jobs connects the right talent with the right opportunities across 16 industries with deep specialisation in BFSI recruitment."
+        canonicalPath="/"
+        jsonLd={[buildOrganizationSchema(), buildWebSiteSchema()]}
+      />
+
+      {/* A. Hero Section */}
       <section className="hero" id="home">
         <div className="hero-glow glow-one" />
         <div className="hero-glow glow-two" />
         <div className="container hero-grid">
           <div className="hero-copy">
             <span className="eyebrow hero-eyebrow">
-              <Sparkles size={14} /> PEOPLE. POTENTIAL. PROGRESS.
+              <Sparkles size={14} /> EST. {siteConfig.establishedYear} · BFSI &amp; MULTI-INDUSTRY RECRUITMENT
             </span>
             <h1>
-              Great careers begin with <em>the right connection.</em>
+              Connecting the Right Talent with the <em>Right Opportunities.</em>
             </h1>
             <p>
-              We connect ambitious people with meaningful opportunities and help businesses find the talent that moves them forward.
+              Established in {siteConfig.establishedYear}, we deliver recruitment solutions across multiple industries with deep specialisation in BFSI — helping employers hire qualified talent and job seekers find meaningful careers.
             </p>
             <div className="hero-actions">
               <Link className="button button-orange" to="/jobs">
-                Explore opportunities <ArrowRight size={17} />
+                Find Jobs <ArrowRight size={17} />
               </Link>
-              <Link className="button button-ghost" to="/employers">
-                Hire talent <ArrowUpRight size={17} />
+              <Link className="button button-ghost" to="/hire-talent">
+                Hire Talent <ArrowUpRight size={17} />
               </Link>
             </div>
             <div className="hero-proof">
-              <div className="proof-avatars">
-                <span>R</span>
-                <span>A</span>
-                <span>M</span>
+              <div className="proof-avatars" aria-hidden="true">
+                <span>B</span>
+                <span>F</span>
+                <span>S</span>
               </div>
               <div>
-                <b>People-first recruitment</b>
-                <small>Thoughtful connections. Better outcomes.</small>
+                <b>BFSI Specialists · Multi-Industry Reach</b>
+                <small>Human-led screening since {siteConfig.establishedYear}.</small>
               </div>
             </div>
           </div>
@@ -86,17 +102,20 @@ export default function HomePage() {
             <div className="hero-photo">
               <img
                 src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1100&q=85"
-                alt="Professionals collaborating in a modern workplace"
+                alt="Recruitment consultants and business professionals collaborating in a corporate office"
+                width="1100"
+                height="733"
+                fetchPriority="high"
               />
               <div className="photo-shade" />
             </div>
             <div className="floating-card float-top">
               <span className="float-icon orange">
-                <Target size={18} />
+                <Landmark size={18} />
               </span>
               <div>
-                <b>Right fit, not just a role</b>
-                <small>People-led matching</small>
+                <b>Strong BFSI Focus</b>
+                <small>Banking, Insurance &amp; Fintech</small>
               </div>
             </div>
             <div className="floating-card float-bottom">
@@ -104,67 +123,66 @@ export default function HomePage() {
                 <HeartHandshake size={19} />
               </span>
               <div>
-                <b>Built on relationships</b>
-                <small>For candidates &amp; employers</small>
+                <b>Trusted Since {siteConfig.establishedYear}</b>
+                <small>Candidates &amp; Employers</small>
               </div>
             </div>
-            <div className="hero-stamp">
-              <span>YOUR NEXT</span>
-              <b>MOVE</b>
-              <span>STARTS HERE</span>
+            <div className="hero-stamp" aria-hidden="true">
+              <span>EST.</span>
+              <b>{siteConfig.establishedYear}</b>
+              <span>INDIA</span>
             </div>
           </div>
         </div>
 
-        {/* Interactive Quick Search Bar */}
+        {/* Job Search Bar: Keyword + Industry + Location */}
         <div className="container hero-search-wrap">
-          <form className="hero-search hero-search-form" onSubmit={handleQuickSearch}>
-            <div className="hero-search-input">
-              <Search size={18} />
+          <form className="hero-search hero-search-3" onSubmit={handleSearch} role="search" aria-label="Search open jobs">
+            <label className="hero-search-field">
+              <Search size={17} />
               <input
-                value={quickQuery}
-                onChange={(e) => setQuickQuery(e.target.value)}
-                placeholder="Search job title, skill or keyword..."
-                aria-label="Search job title or keyword"
+                value={keyword}
+                onChange={(e) => setKeyword(e.target.value)}
+                placeholder="Job title, skill or keyword"
+                aria-label="Keyword"
               />
-            </div>
-            <div className="search-divider" />
-            <label className="select-wrap hero-location-wrap">
+            </label>
+            <label className="hero-search-field">
+              <BriefcaseBusiness size={17} />
+              <select
+                value={industry}
+                onChange={(e) => setIndustry(e.target.value)}
+                aria-label="Industry"
+              >
+                {jobFilterOptions.industries.map((ind) => (
+                  <option key={ind} value={ind}>
+                    {ind}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="hero-search-field">
               <MapPin size={17} />
               <select
-                value={quickLocation}
-                onChange={(e) => setQuickLocation(e.target.value)}
-                aria-label="Select preferred location"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                aria-label="Location"
               >
-                {locations.map((loc) => (
-                  <option key={loc} value={loc}>{loc}</option>
+                {jobFilterOptions.locations.map((loc) => (
+                  <option key={loc} value={loc}>
+                    {loc}
+                  </option>
                 ))}
               </select>
             </label>
             <button type="submit" className="button button-orange">
-              Find a job <ArrowRight size={17} />
+              Search Jobs <ArrowRight size={16} />
             </button>
           </form>
         </div>
       </section>
 
-      {/* Trust Strip */}
-      <section className="trust-strip">
-        <div className="container trust-inner">
-          <span>RECRUITMENT ACROSS</span>
-          <b>Banking &amp; Finance</b>
-          <i />
-          <b>Technology</b>
-          <i />
-          <b>Insurance</b>
-          <i />
-          <b>Sales &amp; Business</b>
-          <i />
-          <b>Operations</b>
-        </div>
-      </section>
-
-      {/* Dual Audience Gateway (Inspired by Michael Page / ABC Consultants) */}
+      {/* Dual Audience Gateway (preserving candidate hub CTA preference) */}
       <section className="section gateway-section">
         <div className="container">
           <div className="gateway-grid">
@@ -172,17 +190,17 @@ export default function HomePage() {
               <span className="gateway-icon">
                 <UserCheck size={24} />
               </span>
-              <span className="eyebrow">FOR JOB SEEKERS</span>
+              <span className="eyebrow">FOR CANDIDATES &amp; JOB SEEKERS</span>
               <h3>Looking for your next career move?</h3>
               <p>
-                Browse verified roles across Gujarat and remote India, get practical interview guidance, or submit your CV to stay ahead of new openings.
+                Explore roles across BFSI and 12+ other sectors, prepare with practical career insights, or apply directly without creating an account.
               </p>
               <div className="gateway-actions">
-                <Link to="/candidates" className="button button-orange">
-                  Visit candidate hub <ArrowRight size={16} />
+                <Link to="/jobs" className="button button-orange">
+                  Browse Open Jobs <ArrowUpRight size={16} />
                 </Link>
-                <Link to="/jobs" className="text-button">
-                  Browse open roles <ArrowUpRight size={15} />
+                <Link to="/insights" className="text-button">
+                  Explore career guides <ArrowRight size={15} />
                 </Link>
               </div>
             </article>
@@ -191,17 +209,17 @@ export default function HomePage() {
               <span className="gateway-icon gateway-icon-navy">
                 <Building2 size={24} />
               </span>
-              <span className="eyebrow light-eyebrow">FOR EMPLOYERS &amp; HIRING TEAMS</span>
-              <h3>Need reliable talent for your team?</h3>
+              <span className="eyebrow light-eyebrow">FOR EMPLOYERS &amp; HIRERS</span>
+              <h3>Need qualified talent for your organisation?</h3>
               <p>
-                Share your hiring requirement in minutes via our structured WhatsApp job order form and collaborate with a partner who screens for real fit.
+                Partner with an established recruitment team experienced in permanent hiring, bulk drives, executive search, contract staffing and BFSI talent.
               </p>
               <div className="gateway-actions">
-                <Link to="/employers" className="button button-orange">
-                  Submit job order <ArrowUpRight size={16} />
+                <Link to="/hire-talent" className="button button-orange">
+                  Hire Talent <ArrowUpRight size={16} />
                 </Link>
                 <Link to="/services" className="gateway-link-light">
-                  Explore hiring services <ArrowRight size={15} />
+                  Explore services <ArrowRight size={15} />
                 </Link>
               </div>
             </article>
@@ -209,163 +227,187 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* About Snapshot */}
+      {/* B. Trust & Experience Section (Qualitative, Zero Fabricated Metrics) */}
+      <section className="section soft-bg">
+        <div className="container">
+          <div className="section-heading">
+            <div>
+              <span className="eyebrow">TRUST &amp; EXPERIENCE</span>
+              <h2>
+                Built on credibility, <em>clarity &amp; care.</em>
+              </h2>
+              <p>Qualitative strengths grounded in practical recruitment experience since {siteConfig.establishedYear}.</p>
+            </div>
+          </div>
+          <div className="trust-pillars-grid">
+            {trustPillars.map((pillar) => (
+              <div key={pillar.title} className="trust-pillar-card">
+                <span className="industry-icon">
+                  <Icon name={pillar.icon} size={22} />
+                </span>
+                <h3>{pillar.title}</h3>
+                <p>{pillar.description}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* C. About Section */}
       <section className="section intro-section">
         <div className="container intro-grid">
           <div>
-            <span className="eyebrow">A PARTNER IN YOUR PROGRESS</span>
+            <span className="eyebrow">ABOUT OUR AGENCY</span>
             <h2>
-              People are at the heart of <em>every great business.</em>
+              People are at the heart of <em>every great organisation.</em>
             </h2>
           </div>
           <div className="intro-copy">
             <p>
-              Recruitment should be more than filling a vacancy. It should create a connection that helps people grow and organisations thrive.
+              Established in {siteConfig.establishedYear}, {siteConfig.brandName} focuses on thoughtful recruitment rather than forwarding unvetted resumes. We take time to understand business context, team expectations and candidate aspirations.
             </p>
             <p>
-              We bring a practical, people-first approach to placements across industries and functions — from entry-level opportunities to experienced professionals.
+              While we recruit across diverse industries, our strong expertise in Banking, Financial Services, Insurance and Fintech equips us to support both customer-facing and compliance-critical functions effectively.
             </p>
-            <Link to="/about" className="text-button">
+            <Link to="/about-us" className="text-button">
               Learn more about us <ArrowRight size={16} />
             </Link>
           </div>
         </div>
-
-        <div className="container highlight-strip">
-          {consultancyHighlights.map((item) => (
-            <div key={item.label} className="highlight-item">
-              <strong>{item.value}</strong>
-              <span>{item.label}</span>
-            </div>
-          ))}
-        </div>
       </section>
 
-      {/* Industries Preview */}
-      <section className="section industries-section">
+      {/* D. Services Section */}
+      <section className="section soft-bg">
         <div className="container">
           <div className="section-heading">
             <div>
-              <span className="eyebrow">DIVERSE INDUSTRIES. ONE COMMITMENT.</span>
+              <span className="eyebrow">RECRUITMENT SERVICES</span>
               <h2>
-                Talent for every <em>kind of ambition.</em>
+                Hiring solutions for <em>every growth stage.</em>
               </h2>
-              <p>Flexible recruitment support across a broad range of sectors and roles.</p>
+              <p>Flexible services tailored to your workforce needs and hiring timelines.</p>
             </div>
-            <Link to="/industries" className="outline-button">
-              Explore all sectors <ArrowUpRight size={16} />
+            <Link to="/services" className="outline-button">
+              Explore all services <ArrowUpRight size={16} />
             </Link>
           </div>
-          <div className="industry-grid">
-            {industryDetails.map((sector) => (
+          <div className="services-home-grid">
+            {coreServices.map((service) => (
               <Link
-                key={sector.id}
-                to={`/jobs?industry=${encodeURIComponent(sector.name)}`}
-                className="industry-card industry-card-link"
+                key={service.id}
+                to={`/services#${service.id}`}
+                className="service-home-card"
               >
                 <span className="industry-icon">
-                  <Icon name={sector.icon} size={22} />
+                  <Icon name={service.icon} size={20} />
                 </span>
-                <h3>{sector.name}</h3>
-                <p>{sector.summary}</p>
-                <span className="industry-card-cta">
-                  View roles <ArrowRight size={13} />
+                <h3>{service.title}</h3>
+                <p>{service.tagline}</p>
+                <span className="industry-mini-link">
+                  Details <ArrowRight size={13} />
                 </span>
-                <span className="industry-number">{sector.number}</span>
               </Link>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Featured Opportunities */}
-      <section className="section jobs-section">
+      {/* E. Industries Section (All 16 Industries, BFSI Prominent) */}
+      <section className="section">
         <div className="container">
           <div className="section-heading">
             <div>
-              <span className="eyebrow">YOUR NEXT CHAPTER STARTS HERE</span>
+              <span className="eyebrow">MULTI-INDUSTRY EXPERTISE</span>
               <h2>
-                Featured open <em>opportunities.</em>
+                Serving 16 industries, <em>specialising in BFSI.</em>
               </h2>
-              <p>Handpicked roles across industries, experience levels and locations.</p>
+              <p>Broad sector coverage led by our core Banking, Financial Services, Insurance &amp; Fintech practice.</p>
             </div>
-            <Link to="/jobs" className="outline-button">
-              Browse all {jobs.length} jobs <ArrowUpRight size={16} />
+            <Link to="/industries" className="outline-button">
+              Explore Industries <ArrowUpRight size={16} />
             </Link>
           </div>
-          <div className="featured-jobs-grid">
-            {featuredJobs.map((job) => (
-              <JobCard key={job.id} job={job} onQuickView={openJobModal} />
+          <div className="industry-grid-16">
+            {allIndustries.map((sector) => {
+              const target =
+                sector.route || `/jobs?industry=${encodeURIComponent(sector.name)}`;
+              return (
+                <Link
+                  key={sector.id}
+                  to={target}
+                  className={`industry-mini-card ${sector.isBfsiCore ? 'bfsi-featured-card' : ''}`}
+                >
+                  <div className="industry-mini-top">
+                    <span className="industry-icon">
+                      <Icon name={sector.icon} size={18} />
+                    </span>
+                    {sector.isBfsiCore && (
+                      <span className="industry-mini-badge">BFSI Focus</span>
+                    )}
+                  </div>
+                  <h3>{sector.name}</h3>
+                  <p>{sector.summary}</p>
+                  <span className="industry-mini-link">
+                    Explore <ArrowRight size={12} />
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* F. BFSI Specialisation Band */}
+      <section className="section bfsi-band">
+        <div className="container bfsi-grid">
+          <div className="bfsi-copy">
+            <span className="eyebrow light-eyebrow">OUR CORE SPECIALISATION</span>
+            <h2>
+              Deep domain focus in <em>BFSI recruitment.</em>
+            </h2>
+            <p>
+              Banking, Financial Services and Insurance roles demand regulatory awareness, relationship maturity and ethical customer advisory. Our specialised BFSI practice covers frontline, analytical, operations and compliance talent.
+            </p>
+            <div className="bfsi-actions">
+              <Link to="/industries/bfsi" className="button button-orange">
+                Explore BFSI Recruitment <ArrowRight size={16} />
+              </Link>
+              <Link to="/industries/banking" className="button button-ghost">
+                Banking
+              </Link>
+              <Link to="/industries/insurance" className="button button-ghost">
+                Insurance
+              </Link>
+            </div>
+          </div>
+          <div className="bfsi-chip-grid">
+            {bfsiSpecialisations.map((area) => (
+              <div key={area} className="bfsi-chip">
+                <CheckCircle2 size={15} />
+                <span>{area}</span>
+              </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Approach + Process Snapshot */}
-      <section className="section approach-section soft-bg">
-        <div className="container approach-grid">
-          <div className="approach-visual">
-            <img
-              src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1000&q=85"
-              alt="Recruitment and business team working together"
-            />
-            <div className="approach-note">
-              <span>
-                <HeartHandshake size={21} />
-              </span>
-              <div>
-                <b>People first. Always.</b>
-                <small>Relationships that go beyond a placement.</small>
-              </div>
+      {/* G. 5-Step Recruitment Process */}
+      <section className="section soft-bg">
+        <div className="container">
+          <div className="section-heading">
+            <div>
+              <span className="eyebrow">RECRUITMENT PROCESS</span>
+              <h2>
+                A structured five-step <em>hiring approach.</em>
+              </h2>
+              <p>Clear alignment, human-led screening and smooth coordination from brief to onboarding.</p>
             </div>
           </div>
-          <div className="approach-copy">
-            <span className="eyebrow">WHY WORK WITH US</span>
-            <h2>
-              A thoughtful approach to <em>better hiring.</em>
-            </h2>
-            <p>
-              We listen, understand the requirement and focus on creating the right match — for the candidate and the organisation.
-            </p>
-            <div className="benefit">
-              <span>
-                <Target size={19} />
-              </span>
-              <div>
-                <b>Role-focused matching</b>
-                <small>We look beyond a job title to understand skills, expectations and fit.</small>
-              </div>
-            </div>
-            <div className="benefit">
-              <span>
-                <GraduationCap size={19} />
-              </span>
-              <div>
-                <b>Candidate guidance</b>
-                <small>Clear communication and support throughout the recruitment journey.</small>
-              </div>
-            </div>
-            <div className="benefit">
-              <span>
-                <HeartHandshake size={19} />
-              </span>
-              <div>
-                <b>Employer partnership</b>
-                <small>Responsive support aligned with your hiring needs.</small>
-              </div>
-            </div>
-            <Link to="/services" className="text-button">
-              See our full recruitment process <ArrowRight size={16} />
-            </Link>
-          </div>
-        </div>
-
-        <div className="container mini-process">
-          <div className="mini-process-grid">
-            {processSteps.slice(0, 4).map((step) => (
-              <div key={step.step} className="mini-process-card">
-                <span className="process-num">{step.step}</span>
-                <h4>{step.title}</h4>
+          <div className="timeline-grid timeline-grid-light">
+            {recruitmentProcess.map((step) => (
+              <div key={step.step} className="timeline-card timeline-card-light">
+                <span className="timeline-num">{step.step}</span>
+                <h3>{step.title}</h3>
                 <p>{step.description}</p>
               </div>
             ))}
@@ -373,35 +415,86 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Insights & Perspectives Preview */}
+      {/* H. Latest Job Opportunities (8 Demo Jobs) */}
       <section className="section">
         <div className="container">
           <div className="section-heading">
             <div>
-              <span className="eyebrow">INSIGHTS &amp; RESOURCES</span>
+              <span className="eyebrow">LATEST OPPORTUNITIES · DEMO DATA</span>
               <h2>
-                Practical perspectives on <em>hiring &amp; careers.</em>
+                Recent open <em>vacancies.</em>
               </h2>
-              <p>Market notes, resume tips and hiring guidance inspired by real consultancy work.</p>
+              <p>Illustrative roles previewing the upcoming live CRM jobs feed.</p>
+            </div>
+            <Link to="/jobs" className="outline-button">
+              View All Jobs <ArrowUpRight size={16} />
+            </Link>
+          </div>
+          <div className="featured-jobs-grid">
+            {latestJobs.map((job) => (
+              <JobCard key={job.id} job={job} onQuickView={openJobModal} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* I. Employer CTA */}
+      <section className="candidate-cta">
+        <div className="container candidate-cta-inner">
+          <div>
+            <span className="eyebrow">FOR EMPLOYERS &amp; HIRING MANAGERS</span>
+            <h2>
+              Looking for the Right Talent for <em>Your Organisation?</em>
+            </h2>
+            <p>
+              Share your hiring requirements with our team and explore a structured, transparent recruitment partnership.
+            </p>
+          </div>
+          <div className="cta-banner-actions">
+            <Link to="/hire-talent" className="button button-orange">
+              Hire Talent <ArrowRight size={17} />
+            </Link>
+            <Link to="/contact-us" className="outline-button cta-outline-btn">
+              Contact Us
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Insights Preview */}
+      <section className="section">
+        <div className="container">
+          <div className="section-heading">
+            <div>
+              <span className="eyebrow">INSIGHTS &amp; RESOURCES · SAMPLE ARTICLES</span>
+              <h2>
+                Career advice &amp; <em>BFSI perspectives.</em>
+              </h2>
             </div>
             <Link to="/insights" className="outline-button">
-              All insights &amp; salary guide <ArrowUpRight size={16} />
+              View all insights <ArrowUpRight size={16} />
             </Link>
           </div>
           <div className="insights-grid insights-grid-3">
-            {insightsArticles.slice(0, 3).map((article) => (
+            {insightArticles.slice(0, 3).map((article) => (
               <Link
                 key={article.id}
-                to={`/insights?article=${article.id}`}
+                to={`/insights?article=${article.slug}`}
                 className="insight-card"
               >
                 <div className="insight-img">
-                  <img src={article.image} alt={article.title} />
+                  <img
+                    src={article.image}
+                    alt={article.imageAlt}
+                    loading="lazy"
+                    width="900"
+                    height="540"
+                  />
                   <span className="insight-tag">{article.category}</span>
                 </div>
                 <div className="insight-body">
                   <div className="insight-meta">
-                    <BookOpen size={13} /> {article.readTime} · {article.date}
+                    <BookOpen size={13} /> {article.readTime} · Sample
                   </div>
                   <h3>{article.title}</h3>
                   <p>{article.excerpt}</p>
@@ -415,35 +508,32 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Testimonials */}
+      {/* J. Testimonials (Clearly Labelled Sample Content) */}
       <section className="section testimonials-section">
         <div className="container">
           <div className="section-heading centered-heading">
-            <span className="eyebrow">PERSPECTIVES</span>
+            <span className="eyebrow">SAMPLE TESTIMONIALS</span>
             <h2>
-              Built on <em>trust &amp; clarity.</em>
+              Illustrative feedback <em>placeholders.</em>
             </h2>
-            <p className="muted-sub">Illustrative feedback reflecting the experience we strive to deliver to every partner and candidate.</p>
+            <p className="muted-sub">
+              Clearly labelled sample content demonstrating layout only. Verified client and candidate testimonials will replace these before launch.
+            </p>
           </div>
           <div className="testimonial-grid">
-            {testimonials.map((item) => (
-              <blockquote key={item.author + item.context} className="testimonial-card">
-                <span className="testimonial-type">{item.type}</span>
+            {sampleTestimonials.map((item) => (
+              <blockquote key={item.role + item.sector} className="testimonial-card">
+                <span className="testimonial-type">{item.label}</span>
                 <p>&ldquo;{item.quote}&rdquo;</p>
                 <footer>
-                  <b>{item.author}</b>
-                  <small>{item.context}</small>
+                  <b>{item.role}</b>
+                  <small>{item.sector}</small>
                 </footer>
               </blockquote>
             ))}
           </div>
         </div>
       </section>
-
-      <CtaBanner
-        secondaryLabel="Hiring? Submit a job order"
-        secondaryTo="/employers"
-      />
     </>
   );
 }

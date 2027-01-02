@@ -15,6 +15,8 @@ export default function Brand({ light = false, onClick }) {
           className="brand-logo"
           src="/favicon/OIP.jpg"
           alt={brandInfo.name}
+          width="168"
+          height="52"
         />
       </span>
     </Link>

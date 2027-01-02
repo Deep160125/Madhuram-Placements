@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Update SITE_URL before production launch
+Sitemap: https://example.com/sitemap.xml

@@ -1,0 +1,14 @@
+name = "madhuram-hirer-notifications"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Replace with your deployed Cloudflare Pages origin before going live
+ALLOWED_ORIGIN = "https://example.com"
+
+# Store sensitive credentials using `wrangler secret put` (never in this file):
+# - EMAIL_API_KEY
+# - NOTIFICATION_EMAIL_TO
+# - WHATSAPP_ACCESS_TOKEN
+# - WHATSAPP_PHONE_NUMBER_ID
+# - WHATSAPP_RECIPIENT_NUMBER

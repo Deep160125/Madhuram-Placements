@@ -1,6 +1,6 @@
 import React from 'react';
 import { X } from 'lucide-react';
-import CandidateForm from './CandidateForm.jsx';
+import CandidateApplicationForm from './forms/CandidateApplicationForm.jsx';
 
 export default function CandidateModal({ initialRole = '', onClose }) {
   return (
@@ -12,12 +12,14 @@ export default function CandidateModal({ initialRole = '', onClose }) {
         <button type="button" className="modal-close" onClick={onClose} aria-label="Close">
           <X />
         </button>
-        <span className="eyebrow">TAKE THE NEXT STEP</span>
-        <h2 id="candidate-modal-title">Create your candidate profile</h2>
+        <span className="eyebrow">CANDIDATE APPLICATION · NO ACCOUNT NEEDED</span>
+        <h2 id="candidate-modal-title">
+          {initialRole ? `Apply for ${initialRole}` : 'Share your candidate profile'}
+        </h2>
         <p className="modal-intro">
-          Share a few details and our recruitment team can help you explore suitable opportunities.
+          Complete the quick form below to validate your application and resume locally in preview mode.
         </p>
-        <CandidateForm initialRole={initialRole} onSuccessDone={onClose} />
+        <CandidateApplicationForm jobTitle={initialRole} onSuccessDone={onClose} />
       </div>
     </div>
   );

@@ -1,123 +1,192 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ArrowRight, ChevronDown, Filter, Search, ShieldCheck } from 'lucide-react';
-import PageHero from '../components/PageHero.jsx';
-import JobCard from '../components/JobCard.jsx';
-import CtaBanner from '../components/CtaBanner.jsx';
 import {
-  experienceOptions,
-  industries,
-  jobs,
-  locations,
-  workModes,
-} from '../data/siteData.js';
+  AlertTriangle,
+  ChevronDown,
+  Filter,
+  Info,
+  Loader2,
+  Search,
+} from 'lucide-react';
+import PageHero from '../components/PageHero.jsx';
+import Seo, { buildBreadcrumbSchema } from '../components/common/Seo.jsx';
+import JobCard from '../components/JobCard.jsx';
+import { jobFilterOptions } from '../data/mockJobs.ts';
+import {
+  DEFAULT_JOB_FILTERS,
+  fetchJobs,
+  filterAndSortJobs,
+} from '../services/jobs/jobsService.ts';
 import { useModals } from '../context/ModalContext.jsx';
+
+const PAGE_SIZE = 6;
 
 export default function JobsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { openJobModal, openCandidateModal } = useModals();
+  const { openJobModal } = useModals();
 
-  const [query, setQuery] = useState(searchParams.get('q') || '');
-  const [industry, setIndustry] = useState(searchParams.get('industry') || 'All industries');
-  const [location, setLocation] = useState(searchParams.get('location') || 'All locations');
-  const [experience, setExperience] = useState('Any experience');
-  const [workMode, setWorkMode] = useState('All work modes');
-  const [sortBy, setSortBy] = useState('latest');
+  const [jobs, setJobs] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState('');
+  const [dataNotice, setDataNotice] = useState('');
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [showFilters, setShowFilters] = useState(false);
 
-  // Sync URL params when navigating directly from industry cards or header search
+  const [filters, setFilters] = useState(() => ({
+    ...DEFAULT_JOB_FILTERS,
+    keyword: searchParams.get('keyword') || searchParams.get('q') || '',
+    industry: searchParams.get('industry') || 'All industries',
+    location: searchParams.get('location') || 'All locations',
+  }));
+
+  // Sync URL query params if user arrives from Homepage search / industry links
   useEffect(() => {
-    setQuery(searchParams.get('q') || '');
-    const paramIndustry = searchParams.get('industry');
-    setIndustry(paramIndustry && industries.includes(paramIndustry) ? paramIndustry : 'All industries');
-    const paramLocation = searchParams.get('location');
-    setLocation(paramLocation && locations.includes(paramLocation) ? paramLocation : 'All locations');
+    const paramKw = searchParams.get('keyword') || searchParams.get('q');
+    const paramInd = searchParams.get('industry');
+    const paramLoc = searchParams.get('location');
+    if (paramKw !== null || paramInd !== null || paramLoc !== null) {
+      setFilters((prev) => ({
+        ...prev,
+        keyword: paramKw ?? prev.keyword,
+        industry:
+          paramInd && jobFilterOptions.industries.includes(paramInd)
+            ? paramInd
+            : prev.industry,
+        location:
+          paramLoc && jobFilterOptions.locations.includes(paramLoc)
+            ? paramLoc
+            : prev.location,
+      }));
+      setVisibleCount(PAGE_SIZE);
+    }
   }, [searchParams]);
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const list = jobs.filter((j) => {
-      const matchesQuery =
-        !q ||
-        `${j.title} ${j.company} ${j.industry} ${j.location} ${j.skills.join(' ')}`
-          .toLowerCase()
-          .includes(q);
-      const matchesIndustry = industry === 'All industries' || j.industry === industry;
-      const matchesLocation =
-        location === 'All locations' ||
-        j.location.toLowerCase().includes(location.toLowerCase());
-      const matchesExperience =
-        experience === 'Any experience' ||
-        j.experience === experience ||
-        (experience === 'Fresher' && j.experience.startsWith('0'));
-      const matchesWorkMode = workMode === 'All work modes' || j.workMode === workMode;
-      return (
-        matchesQuery &&
-        matchesIndustry &&
-        matchesLocation &&
-        matchesExperience &&
-        matchesWorkMode
-      );
-    });
+  // Load vacancies through the CRM-ready jobs service abstraction
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setFetchError('');
+    fetchJobs()
+      .then((res) => {
+        if (cancelled) return;
+        if (!res.ok) {
+          setFetchError(res.message || 'Unable to load job vacancies.');
+          return;
+        }
+        setJobs(res.data || []);
+        setDataNotice(res.mode === 'demo' ? res.message : '');
+      })
+      .catch(() => {
+        if (!cancelled) setFetchError('An error occurred while loading jobs.');
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
-    if (sortBy === 'salary-high') {
-      return [...list].sort((a, b) => b.salaryMin - a.salaryMin);
-    }
-    return [...list].sort((a, b) => a.postedOrder - b.postedOrder);
-  }, [query, industry, location, experience, workMode, sortBy]);
+  const updateFilter = (key, value) => {
+    setFilters((prev) => ({ ...prev, [key]: value }));
+    setVisibleCount(PAGE_SIZE);
+  };
 
-  const clear = () => {
-    setQuery('');
-    setIndustry('All industries');
-    setLocation('All locations');
-    setExperience('Any experience');
-    setWorkMode('All work modes');
+  const clearFilters = () => {
+    setFilters(DEFAULT_JOB_FILTERS);
+    setVisibleCount(PAGE_SIZE);
     setSearchParams({});
   };
 
+  const filteredJobs = useMemo(() => filterAndSortJobs(jobs, filters), [jobs, filters]);
+  const visibleJobs = filteredJobs.slice(0, visibleCount);
+  const hasActiveFilters =
+    Boolean(filters.keyword) ||
+    Boolean(filters.jobTitle) ||
+    filters.location !== 'All locations' ||
+    filters.industry !== 'All industries' ||
+    filters.experience !== 'Any experience' ||
+    filters.salary !== 'Any salary' ||
+    filters.employmentType !== 'All types' ||
+    filters.workMode !== 'All work modes' ||
+    filters.department !== 'All departments' ||
+    filters.datePosted !== 'Any time';
+
   return (
     <>
-      <PageHero
-        eyebrow="JOB BOARD · SAMPLE PREVIEW LISTINGS"
-        title="Explore open"
-        highlight="opportunities."
-        description="Search and filter roles across Banking & Finance, Insurance, IT, Sales, HR and Operations across Gujarat and remote locations."
-        breadcrumbs={[{ label: 'Find jobs' }]}
+      <Seo
+        title="Find Jobs"
+        description="Search and filter open opportunities across BFSI, Banking, Insurance, Fintech, IT, Sales, Manufacturing and more. Demo job listings previewing live CRM integration."
+        canonicalPath="/jobs"
+        // Avoid indexing filtered combinations or empty search states
+        noIndex={hasActiveFilters || filteredJobs.length === 0}
+        jsonLd={[
+          buildBreadcrumbSchema([
+            { label: 'Home', to: '/' },
+            { label: 'Find Jobs', to: '/jobs' },
+          ]),
+        ]}
       />
 
-      <section className="section jobs-section jobs-page-section">
+      <PageHero
+        eyebrow="JOB BOARD · DEMO PREVIEW LISTINGS"
+        title="Find your next"
+        highlight="opportunity."
+        description="Search by keyword, job title, industry, location, experience, salary, work mode, department or date posted. Apply directly without creating an account."
+        breadcrumbs={[{ label: 'Find Jobs' }]}
+      />
+
+      <section className="section jobs-section">
         <div className="container">
+          {dataNotice && (
+            <div className="demo-banner" style={{ marginBottom: 20 }}>
+              <Info size={16} />
+              <span>
+                <strong>Demo Data Notice:</strong> {dataNotice}
+              </span>
+            </div>
+          )}
+
+          {/* Primary Search Row */}
           <div className="search-panel">
             <div className="search-input">
               <Search size={19} />
               <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Job title, skill, company or keyword"
-                aria-label="Search jobs"
+                value={filters.keyword}
+                onChange={(e) => updateFilter('keyword', e.target.value)}
+                placeholder="Keyword, skill, company or role..."
+                aria-label="Search by keyword"
               />
             </div>
             <div className="search-divider" />
             <label className="select-wrap">
               <select
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                aria-label="Location"
+                value={filters.industry}
+                onChange={(e) => updateFilter('industry', e.target.value)}
+                aria-label="Filter by industry"
               >
-                {locations.map((x) => (
+                {jobFilterOptions.industries.map((x) => (
                   <option key={x} value={x}>{x}</option>
                 ))}
               </select>
             </label>
-            <button
-              type="button"
-              className="button button-orange search-button"
-              onClick={() =>
-                document.getElementById('job-results')?.scrollIntoView({ behavior: 'smooth' })
-              }
-            >
-              Search jobs <ArrowRight size={17} />
-            </button>
+            <div className="search-divider" />
+            <label className="select-wrap">
+              <select
+                value={filters.location}
+                onChange={(e) => updateFilter('location', e.target.value)}
+                aria-label="Filter by location"
+              >
+                {jobFilterOptions.locations.map((x) => (
+                  <option key={x} value={x}>{x}</option>
+                ))}
+              </select>
+            </label>
+            {hasActiveFilters && (
+              <button type="button" className="outline-button" onClick={clearFilters}>
+                Clear
+              </button>
+            )}
           </div>
 
           <div className="filter-mobile-row">
@@ -125,110 +194,175 @@ export default function JobsPage() {
               type="button"
               className="filter-toggle"
               onClick={() => setShowFilters((s) => !s)}
+              aria-expanded={showFilters}
             >
-              <Filter size={16} /> Filters <ChevronDown size={15} />
+              <Filter size={16} /> All Filters <ChevronDown size={15} />
             </button>
-            <span>{filtered.length} opportunities found</span>
+            <span>{filteredJobs.length} opportunities found</span>
           </div>
 
-          <div className={`job-layout ${showFilters ? 'filters-open' : ''}`}>
-            <aside className="filters">
+          <div className={`job-layout-wide ${showFilters ? 'filters-open' : ''}`}>
+            <aside className="filters" aria-label="Job filters">
               <div className="filter-title">
-                <b>Filter jobs</b>
-                <button type="button" onClick={clear}>
-                  Clear all
-                </button>
+                <b>Refine Results</b>
+                <button type="button" onClick={clearFilters}>Clear all</button>
               </div>
+
+              <label>
+                Job Title
+                <input
+                  value={filters.jobTitle}
+                  onChange={(e) => updateFilter('jobTitle', e.target.value)}
+                  placeholder="e.g. Relationship Manager"
+                  style={{ display: 'block', width: '100%', border: '1px solid #e0e6ed', borderRadius: 6, padding: '10px', marginTop: 6, fontSize: 11 }}
+                />
+              </label>
+
               <label>
                 Industry
-                <select value={industry} onChange={(e) => setIndustry(e.target.value)}>
-                  {industries.map((x) => (
+                <select value={filters.industry} onChange={(e) => updateFilter('industry', e.target.value)}>
+                  {jobFilterOptions.industries.map((x) => (
                     <option key={x} value={x}>{x}</option>
                   ))}
                 </select>
               </label>
+
               <label>
                 Location
-                <select value={location} onChange={(e) => setLocation(e.target.value)}>
-                  {locations.map((x) => (
+                <select value={filters.location} onChange={(e) => updateFilter('location', e.target.value)}>
+                  {jobFilterOptions.locations.map((x) => (
                     <option key={x} value={x}>{x}</option>
                   ))}
                 </select>
               </label>
+
+              <label>
+                Department
+                <select value={filters.department} onChange={(e) => updateFilter('department', e.target.value)}>
+                  {jobFilterOptions.departments.map((x) => (
+                    <option key={x} value={x}>{x}</option>
+                  ))}
+                </select>
+              </label>
+
               <label>
                 Experience
-                <select value={experience} onChange={(e) => setExperience(e.target.value)}>
-                  {experienceOptions.map((x) => (
+                <select value={filters.experience} onChange={(e) => updateFilter('experience', e.target.value)}>
+                  {jobFilterOptions.experiences.map((x) => (
                     <option key={x} value={x}>{x}</option>
                   ))}
                 </select>
               </label>
+
               <label>
-                Work mode
-                <select value={workMode} onChange={(e) => setWorkMode(e.target.value)}>
-                  {workModes.map((x) => (
+                Salary Range
+                <select value={filters.salary} onChange={(e) => updateFilter('salary', e.target.value)}>
+                  {jobFilterOptions.salaries.map((x) => (
                     <option key={x} value={x}>{x}</option>
                   ))}
                 </select>
               </label>
-              <div className="filter-note">
-                <ShieldCheck size={17} />
-                <span>
-                  Only verified, currently open opportunities should be published here. Current entries are illustrative preview data.
-                </span>
-              </div>
+
+              <label>
+                Employment Type
+                <select value={filters.employmentType} onChange={(e) => updateFilter('employmentType', e.target.value)}>
+                  {jobFilterOptions.employmentTypes.map((x) => (
+                    <option key={x} value={x}>{x}</option>
+                  ))}
+                </select>
+              </label>
+
+              <label>
+                Work Mode
+                <select value={filters.workMode} onChange={(e) => updateFilter('workMode', e.target.value)}>
+                  {jobFilterOptions.workModes.map((x) => (
+                    <option key={x} value={x}>{x}</option>
+                  ))}
+                </select>
+              </label>
+
+              <label>
+                Date Posted
+                <select value={filters.datePosted} onChange={(e) => updateFilter('datePosted', e.target.value)}>
+                  {jobFilterOptions.datePostedOptions.map((x) => (
+                    <option key={x} value={x}>{x}</option>
+                  ))}
+                </select>
+              </label>
             </aside>
 
             <div className="job-results" id="job-results">
               <div className="results-heading">
                 <span>
-                  <b>{filtered.length}</b> matching {filtered.length === 1 ? 'opportunity' : 'opportunities'}
+                  <b>{filteredJobs.length}</b> matching {filteredJobs.length === 1 ? 'vacancy' : 'vacancies'}
                 </span>
                 <label className="sort-select">
                   Sort by:
-                  <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
-                    <option value="latest">Latest</option>
-                    <option value="salary-high">Indicative salary (High → Low)</option>
+                  <select
+                    value={filters.sortBy}
+                    onChange={(e) => updateFilter('sortBy', e.target.value)}
+                  >
+                    <option value="latest">Latest posted</option>
+                    <option value="salary-high">Salary (High → Low)</option>
+                    <option value="salary-low">Salary (Low → High)</option>
                   </select>
                 </label>
               </div>
 
-              {filtered.length > 0 ? (
-                filtered.map((job) => (
-                  <JobCard key={job.id} job={job} onQuickView={openJobModal} />
-                ))
-              ) : (
+              {loading && (
+                <div className="empty-state">
+                  <Loader2 size={28} className="spin-icon" />
+                  <h3>Loading job opportunities...</h3>
+                  <p>Fetching latest available listings.</p>
+                </div>
+              )}
+
+              {!loading && fetchError && (
+                <div className="empty-state" role="alert">
+                  <AlertTriangle size={28} />
+                  <h3>Unable to load vacancies</h3>
+                  <p>{fetchError}</p>
+                </div>
+              )}
+
+              {!loading && !fetchError && visibleJobs.length > 0 && (
+                <>
+                  {visibleJobs.map((job) => (
+                    <JobCard key={job.id} job={job} onQuickView={openJobModal} />
+                  ))}
+
+                  {visibleCount < filteredJobs.length && (
+                    <div className="load-more-wrap">
+                      <button
+                        type="button"
+                        className="outline-button"
+                        style={{ padding: '12px 24px', fontSize: 12 }}
+                        onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
+                      >
+                        Load More Jobs ({filteredJobs.length - visibleCount} remaining)
+                      </button>
+                      <small>
+                        Showing {visibleJobs.length} of {filteredJobs.length} matching jobs
+                      </small>
+                    </div>
+                  )}
+                </>
+              )}
+
+              {!loading && !fetchError && filteredJobs.length === 0 && (
                 <div className="empty-state">
                   <Search size={28} />
                   <h3>No matching jobs found</h3>
-                  <p>Try broadening your keywords or resetting filters — or register your profile for future openings.</p>
-                  <div className="empty-state-actions">
-                    <button type="button" className="outline-button" onClick={clear}>
-                      Clear filters
-                    </button>
-                    <button
-                      type="button"
-                      className="button button-orange"
-                      onClick={() => openCandidateModal(query)}
-                    >
-                      Register interest <ArrowRight size={15} />
-                    </button>
-                  </div>
+                  <p>Try adjusting your keywords or clearing one or more active filters.</p>
+                  <button type="button" className="outline-button" onClick={clearFilters}>
+                    Clear all filters
+                  </button>
                 </div>
               )}
             </div>
           </div>
         </div>
       </section>
-
-      <CtaBanner
-        eyebrow="DIDN'T SPOT THE RIGHT ROLE?"
-        title="Join our candidate"
-        highlight="talent network."
-        description="Many positions are filled through proactive introductions before being publicly listed. Share your resume so we can reach out when a match opens."
-        secondaryLabel="Visit candidate hub"
-        secondaryTo="/candidates"
-      />
     </>
   );
 }

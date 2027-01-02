@@ -5,6 +5,7 @@ import {
   ArrowUpRight,
   CheckCircle2,
   Clock3,
+  Info,
   Mail,
   MapPin,
   MapPinned,
@@ -12,28 +13,34 @@ import {
   Phone,
 } from 'lucide-react';
 import PageHero from '../components/PageHero.jsx';
-import { brandInfo, regionHubs } from '../data/siteData.js';
+import Seo, { buildBreadcrumbSchema } from '../components/common/Seo.jsx';
+import { buildWhatsappChatUrl, siteConfig } from '../config/siteConfig.ts';
 
 export default function ContactPage() {
   const [form, setForm] = useState({
     name: '',
     email: '',
     phone: '',
-    enquiryType: 'General enquiry',
+    enquiryType: 'Employer / Business enquiry',
     message: '',
   });
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState('');
 
-  const ownerWhatsapp = import.meta.env.VITE_OWNER_WHATSAPP || '';
-  const hasWhatsapp = ownerWhatsapp && !ownerWhatsapp.includes('X');
+  const whatsappUrl = buildWhatsappChatUrl(
+    `Hello ${siteConfig.brandName}, I would like to get in touch.`
+  );
 
-  const update = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+  const update = (e) => setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
 
   const submit = (e) => {
     e.preventDefault();
     if (!form.name.trim() || !form.email.trim() || !form.message.trim()) {
       setError('Please enter your name, email address and message.');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      setError('Please enter a valid email address.');
       return;
     }
     setError('');
@@ -42,94 +49,110 @@ export default function ContactPage() {
 
   return (
     <>
+      <Seo
+        title="Contact Us"
+        description="Contact Madhuram Jobs for employer hiring enquiries, candidate questions or multi-industry and BFSI recruitment partnerships."
+        canonicalPath="/contact-us"
+        jsonLd={[
+          buildBreadcrumbSchema([
+            { label: 'Home', to: '/' },
+            { label: 'Contact Us', to: '/contact-us' },
+          ]),
+        ]}
+      />
+
       <PageHero
-        eyebrow="LET'S CONNECT"
-        title="Good things start with"
+        eyebrow="CONTACT US"
+        title="Good partnerships begin with"
         highlight="a conversation."
-        description="Whether you're exploring your next career move, planning your next hire, or simply have a question about how we work, we'd be happy to hear from you."
-        breadcrumbs={[{ label: 'Contact' }]}
+        description="Reach out for hiring mandates, candidate guidance, or general enquiries. All contact values below use configurable placeholders until final business details are set."
+        breadcrumbs={[{ label: 'Contact Us' }]}
       />
 
       <section className="section">
         <div className="container contact-page-grid">
-          {/* Contact Details Column */}
           <div className="contact-info-col">
-            <span className="eyebrow">GET IN TOUCH</span>
+            <span className="eyebrow">COMPANY INFORMATION</span>
             <h2>
-              We&apos;re here to <em>help you move forward.</em>
+              Connect with our <em>recruitment team.</em>
             </h2>
-            <p className="muted-copy">
-              Reach out for candidate guidance, hiring partnerships or general consultancy enquiries. Employers can also submit detailed vacancies directly through our WhatsApp job order page.
-            </p>
 
             <div className="contact-items contact-items-stacked">
               <div>
                 <span><Phone size={18} /></span>
                 <div>
                   <small>Phone</small>
-                  <b>{brandInfo.phoneLabel}</b>
+                  <b>{siteConfig.contact.phone || siteConfig.contact.phonePlaceholder}</b>
                 </div>
               </div>
               <div>
                 <span><Mail size={18} /></span>
                 <div>
                   <small>Email</small>
-                  <b>{brandInfo.emailLabel}</b>
+                  <b>{siteConfig.contact.email || siteConfig.contact.emailPlaceholder}</b>
                 </div>
               </div>
               <div>
                 <span><MapPinned size={18} /></span>
                 <div>
-                  <small>Office location</small>
-                  <b>{brandInfo.location}</b>
+                  <small>Office Address</small>
+                  <b>{siteConfig.contact.address}</b>
                 </div>
               </div>
               <div>
                 <span><Clock3 size={18} /></span>
                 <div>
-                  <small>Working hours</small>
-                  <b>{brandInfo.hours}</b>
+                  <small>Office Hours</small>
+                  <b>{siteConfig.contact.hours}</b>
                 </div>
               </div>
             </div>
 
             <div className="contact-quick-actions">
-              <Link to="/employers" className="button button-orange">
-                Submit a job order <ArrowUpRight size={16} />
+              <Link to="/hire-talent" className="button button-orange">
+                Business Enquiry <ArrowUpRight size={16} />
               </Link>
-              {hasWhatsapp && (
+              <Link to="/jobs" className="outline-button" style={{ padding: '12px 16px' }}>
+                Candidate Enquiry / Jobs
+              </Link>
+              {whatsappUrl && (
                 <a
                   className="button button-green contact-wa-btn"
-                  href={`https://wa.me/${ownerWhatsapp}?text=${encodeURIComponent('Hello, I would like to connect with Madhuram Jobs.')}`}
+                  href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <MessageCircle size={17} /> Chat on WhatsApp
+                  <MessageCircle size={17} /> WhatsApp Chat
                 </a>
               )}
             </div>
           </div>
 
-          {/* Enquiry Form Card */}
           <div className="employer-form-card contact-form-card">
             {submitted ? (
               <div className="success-state">
                 <span className="success-icon">
                   <CheckCircle2 size={30} />
                 </span>
-                <h2>Message captured!</h2>
+                <h2>Demo validation complete</h2>
                 <p>
-                  Thank you, {form.name}. This preview form shows the confirmation flow locally; live email/API submission will be wired in the next phase.
+                  This preview form validated your message locally inside the browser. No email or backend notification has been sent yet.
                 </p>
                 <button
                   type="button"
                   className="button button-orange"
                   onClick={() => {
                     setSubmitted(false);
-                    setForm({ name: '', email: '', phone: '', enquiryType: 'General enquiry', message: '' });
+                    setForm({
+                      name: '',
+                      email: '',
+                      phone: '',
+                      enquiryType: 'Employer / Business enquiry',
+                      message: '',
+                    });
                   }}
                 >
-                  Send another message
+                  Send another preview message
                 </button>
               </div>
             ) : (
@@ -137,12 +160,18 @@ export default function ContactPage() {
                 <div className="form-card-heading">
                   <div>
                     <span className="eyebrow">SEND A MESSAGE</span>
-                    <h3>General enquiry form</h3>
+                    <h3>Contact form</h3>
                   </div>
                 </div>
-                <form className="form-grid" onSubmit={submit}>
+                <form className="form-grid" onSubmit={submit} noValidate>
+                  <div className="demo-banner full-field">
+                    <Info size={16} />
+                    <span>
+                      <strong>Demo Mode:</strong> Live enquiry delivery will be connected via Cloudflare Worker / email integration.
+                    </span>
+                  </div>
                   <label>
-                    Full name *
+                    Full Name *
                     <input
                       name="name"
                       value={form.name}
@@ -151,7 +180,7 @@ export default function ContactPage() {
                     />
                   </label>
                   <label>
-                    Phone number
+                    Phone Number
                     <input
                       name="phone"
                       type="tel"
@@ -161,7 +190,7 @@ export default function ContactPage() {
                     />
                   </label>
                   <label className="full-field">
-                    Email address *
+                    Email Address *
                     <input
                       name="email"
                       type="email"
@@ -171,12 +200,12 @@ export default function ContactPage() {
                     />
                   </label>
                   <label className="full-field">
-                    What is this regarding?
+                    Enquiry Type
                     <select name="enquiryType" value={form.enquiryType} onChange={update}>
+                      <option>Employer / Business enquiry</option>
+                      <option>Candidate / Job seeker enquiry</option>
+                      <option>BFSI hiring partnership</option>
                       <option>General enquiry</option>
-                      <option>Job seeker / candidate query</option>
-                      <option>Employer / hiring requirement</option>
-                      <option>Partnership or campus drive</option>
                     </select>
                   </label>
                   <label className="full-field">
@@ -186,12 +215,12 @@ export default function ContactPage() {
                       value={form.message}
                       onChange={update}
                       rows="5"
-                      placeholder="Tell us how we can assist you..."
+                      placeholder="How can our recruitment team assist you?"
                     />
                   </label>
-                  {error && <p className="form-error full-field">{error}</p>}
+                  {error && <p className="form-error full-field" role="alert">{error}</p>}
                   <button type="submit" className="button button-orange full-field">
-                    Send message <ArrowRight size={17} />
+                    Submit Message (Demo) <ArrowRight size={17} />
                   </button>
                 </form>
               </>
@@ -200,27 +229,17 @@ export default function ContactPage() {
         </div>
       </section>
 
-      {/* Regional Coverage */}
+      {/* Google Maps Integration Placeholder */}
       <section className="section soft-bg">
         <div className="container">
-          <div className="section-heading">
-            <div>
-              <span className="eyebrow">WHERE WE OPERATE</span>
-              <h2>
-                Supporting teams across <em>Gujarat &amp; beyond.</em>
-              </h2>
-            </div>
-          </div>
-          <div className="regions-grid">
-            {regionHubs.map((hub) => (
-              <div key={hub.city} className="region-card">
-                <span className="region-pin"><MapPin size={18} /></span>
-                <div>
-                  <h3>{hub.city}</h3>
-                  <p>{hub.focus}</p>
-                </div>
-              </div>
-            ))}
+          <div className="map-placeholder">
+            <MapPin size={28} />
+            <h3 style={{ margin: 0, color: 'var(--navy)', fontSize: 18 }}>
+              Google Maps Embed Placeholder
+            </h3>
+            <p>
+              Replace this container with your verified Google Maps iframe once the exact office address is finalised. Avoid embedding unverified coordinates.
+            </p>
           </div>
         </div>
       </section>

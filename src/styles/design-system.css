@@ -1,0 +1,656 @@
+/* ============================================================================
+   Recruitment Agency Design System
+   Brand Palette:
+     Primary Orange:   #F58220
+     Dark Navy:        #142D50
+     Secondary Blue:   #243B53
+     Light Background: #F6F8FB
+     White:            #FFFFFF
+     Soft Orange:      #FFF1E5
+   Typography:
+     Headings: Poppins
+     Body:     Inter
+   ============================================================================ */
+
+:root {
+  --navy: #142d50;
+  --navy2: #243b53;
+  --orange: #f58220;
+  --orange-hover: #e07213;
+  --orange-soft: #fff1e5;
+  --ink: #142d50;
+  --body-ink: #2c3e55;
+  --muted: #64748b;
+  --line: #e2e8f0;
+  --soft: #f6f8fb;
+  --white: #ffffff;
+  --green: #1e9e54;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: var(--body-ink);
+  background: var(--white);
+}
+
+h1, h2, h3, h4, h5, h6,
+.hero h1,
+.page-hero h1,
+.section h2,
+.employer-copy h2,
+.candidate-cta h2,
+.service-card h3,
+.model-card h3,
+.industry-card h3,
+.job-card h3,
+.brand b,
+.highlight-item strong,
+.timeline-num,
+.faq-trigger,
+.footer-cta h3,
+.footer-links > b {
+  font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* Keyboard accessibility focus states */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+.button-orange:hover {
+  background: var(--orange-hover);
+}
+
+/* Skip link for accessibility */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 200;
+  background: var(--orange);
+  color: #fff;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.skip-link:focus {
+  left: 12px;
+  top: 12px;
+  border-radius: 6px;
+}
+
+/* Notice / Demo mode banners */
+.demo-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: var(--orange-soft);
+  border: 1px solid #f5cba0;
+  color: #6b3b0f;
+  padding: 12px 15px;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.demo-banner svg {
+  color: var(--orange);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.demo-banner strong {
+  color: #4f2a06;
+}
+
+/* BFSI Specialisation Highlight Band */
+.bfsi-band {
+  background: linear-gradient(135deg, #142d50 0%, #243b53 100%);
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+}
+.bfsi-grid {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 48px;
+  align-items: center;
+}
+.bfsi-copy h2 {
+  color: #fff;
+  margin: 12px 0 14px;
+}
+.bfsi-copy h2 em {
+  font-style: normal;
+  color: #ff9f4b;
+}
+.bfsi-copy p {
+  color: #ccd8e6;
+  font-size: 14px;
+  line-height: 1.78;
+  margin: 0 0 24px;
+}
+.bfsi-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.bfsi-chip-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.bfsi-chip {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 14px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 12px;
+  font-weight: 500;
+  color: #f1f5f9;
+}
+.bfsi-chip svg {
+  color: #ff9f4b;
+  flex-shrink: 0;
+}
+
+/* 16-Industry Grid on Homepage */
+.industry-grid-16 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.industry-mini-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.industry-mini-card:hover {
+  transform: translateY(-3px);
+  border-color: #f5b982;
+  box-shadow: 0 12px 28px rgba(20, 45, 80, 0.07);
+}
+.industry-mini-card.bfsi-featured-card {
+  background: var(--orange-soft);
+  border-color: #f5c69c;
+}
+.industry-mini-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.industry-mini-badge {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  background: var(--navy);
+  color: #fff;
+  padding: 4px 8px;
+  border-radius: 20px;
+}
+.industry-mini-card h3 {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--navy);
+  margin: 4px 0 0;
+}
+.industry-mini-card p {
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--muted);
+  margin: 0;
+}
+.industry-mini-link {
+  margin-top: auto;
+  padding-top: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--orange);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Home Hero 3-field Search Panel */
+.hero-search-3 {
+  display: grid;
+  grid-template-columns: 1.25fr 0.9fr 0.85fr auto;
+  gap: 10px;
+  align-items: center;
+}
+.hero-search-field {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 12px;
+  border: 1px solid #e7ecf2;
+  border-radius: 8px;
+  background: #f9fbfd;
+  color: #6b7c93;
+}
+.hero-search-field input,
+.hero-search-field select {
+  border: 0;
+  outline: 0;
+  background: transparent;
+  width: 100%;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+/* Trust qualitative grid */
+.trust-pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.trust-pillar-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 22px;
+}
+.trust-pillar-card h3 {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--navy);
+  margin: 14px 0 6px;
+}
+.trust-pillar-card p {
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--muted);
+  margin: 0;
+}
+
+/* Homepage 5-service preview strip */
+.services-home-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+}
+.service-home-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 22px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.service-home-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 26px rgba(20, 45, 80, 0.08);
+}
+.service-home-card h3 {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--navy);
+  margin: 4px 0 0;
+}
+.service-home-card p {
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--muted);
+  margin: 0;
+}
+
+/* Dedicated Service Detail Cards (Services page) */
+.service-detail-stack {
+  display: grid;
+  gap: 22px;
+}
+.service-detail-row {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 32px;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 36px;
+  align-items: start;
+}
+.service-detail-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  background: var(--soft);
+  padding: 22px;
+  border-radius: 10px;
+}
+.service-detail-meta h4 {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  color: var(--navy);
+  margin: 0 0 10px;
+}
+.service-approach-note {
+  margin-top: 16px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: #42546a;
+  background: var(--orange-soft);
+  border-left: 3px solid var(--orange);
+  padding: 12px 14px;
+  border-radius: 0 8px 8px 0;
+}
+
+/* Vertical Industry pages (BFSI / Banking / Insurance) */
+.vertical-pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.vertical-pillar-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.vertical-pillar-card h3 {
+  font-size: 17px;
+  color: var(--navy);
+  margin: 0;
+}
+.vertical-pillar-card p {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--muted);
+  margin: 0;
+}
+.vertical-areas-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+}
+.vertical-area-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 20px;
+}
+.vertical-area-card h3 {
+  font-size: 14px;
+  color: var(--navy);
+  margin: 0 0 8px;
+}
+.vertical-area-card p {
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--muted);
+  margin: 0;
+}
+
+/* Apply Page & Resume Upload Progress */
+.apply-layout {
+  display: grid;
+  grid-template-columns: 0.72fr 1.28fr;
+  gap: 36px;
+  align-items: start;
+}
+.resume-drop {
+  border: 1.5px dashed #cbd5e1;
+  background: #f9fbfd;
+  border-radius: 9px;
+  padding: 16px;
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.resume-file-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--navy);
+  background: #edf2f7;
+  padding: 7px 10px;
+  border-radius: 6px;
+}
+.progress-track {
+  height: 7px;
+  background: #e2e8f0;
+  border-radius: 99px;
+  overflow: hidden;
+  margin-top: 4px;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--orange);
+  transition: width 0.2s ease;
+}
+.consent-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: #475569;
+  font-weight: 400 !important;
+  cursor: pointer;
+}
+.consent-row input[type='checkbox'] {
+  width: 16px !important;
+  height: 16px !important;
+  margin: 2px 0 0 !important;
+  flex-shrink: 0;
+  accent-color: var(--orange);
+}
+
+/* Expanded Jobs Page Filter Panel */
+.job-layout-wide {
+  display: grid;
+  grid-template-columns: 270px 1fr;
+  gap: 26px;
+  align-items: start;
+}
+.load-more-wrap {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+.load-more-wrap small {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* Direct Contact Buttons Row (Hire Talent & Contact) */
+.direct-contact-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 22px;
+}
+.direct-contact-card {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #fff;
+  font-size: 12px;
+}
+.direct-contact-card svg {
+  color: #ff9f4b;
+}
+.direct-contact-card small {
+  font-size: 10px;
+  color: #bdd0e3;
+}
+.direct-contact-card.is-light {
+  background: #fff;
+  border-color: var(--line);
+  color: var(--navy);
+}
+.direct-contact-card.is-light small {
+  color: var(--muted);
+}
+
+/* Google Map placeholder */
+.map-placeholder {
+  background: #eef3f9;
+  border: 1px dashed #b9c7d9;
+  border-radius: 12px;
+  padding: 36px 24px;
+  text-align: center;
+  color: #4f647d;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.map-placeholder svg {
+  color: var(--orange);
+}
+.map-placeholder p {
+  font-size: 12px;
+  max-width: 460px;
+  margin: 0;
+  line-height: 1.65;
+}
+
+/* FAQ Category Tabs */
+.faq-section-block {
+  margin-bottom: 34px;
+}
+.faq-section-block h2 {
+  font-size: 22px;
+  margin: 0 0 14px;
+}
+
+/* Footer Fraud Awareness Notice */
+.footer-fraud-notice {
+  margin-top: 24px;
+  padding: 14px 18px;
+  border-radius: 8px;
+  background: rgba(245, 130, 32, 0.11);
+  border: 1px solid rgba(245, 130, 32, 0.3);
+  font-size: 11px;
+  line-height: 1.65;
+  color: #f3e4d6;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.footer-fraud-notice svg {
+  color: #ff9f4b;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.footer-socials {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+.footer-social-pill {
+  font-size: 10px;
+  color: #bdd0e3;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  padding: 4px 10px;
+  border-radius: 99px;
+}
+
+/* Header dropdown / nav polish */
+.nav {
+  gap: 18px;
+  font-size: 12.5px;
+}
+.nav-cta-secondary {
+  border: 1px solid var(--navy);
+  color: var(--navy);
+  background: #fff;
+  padding: 9px 14px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.nav-cta-secondary:hover {
+  border-color: var(--orange);
+  color: var(--orange);
+}
+
+/* Loading spinner */
+.spin-icon {
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Responsive overrides */
+@media (max-width: 1140px) {
+  .services-home-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .industry-grid-16 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .vertical-areas-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 960px) {
+  .bfsi-grid,
+  .service-detail-row,
+  .apply-layout {
+    grid-template-columns: 1fr;
+  }
+  .hero-search-3 {
+    grid-template-columns: 1fr 1fr;
+  }
+  .trust-pillars-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .job-layout-wide {
+    grid-template-columns: 1fr;
+  }
+  .service-detail-meta {
+    grid-template-columns: 1fr;
+  }
+  .direct-contact-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .industry-grid-16,
+  .services-home-grid,
+  .vertical-pillars-grid,
+  .vertical-areas-grid,
+  .trust-pillars-grid,
+  .bfsi-chip-grid,
+  .hero-search-3 {
+    grid-template-columns: 1fr;
+  }
+  .service-detail-row {
+    padding: 22px;
+  }
+}

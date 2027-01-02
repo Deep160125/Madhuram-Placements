@@ -6,6 +6,7 @@ import Footer from './Footer.jsx';
 import CandidateModal from './CandidateModal.jsx';
 import JobDetailsModal from './JobDetailsModal.jsx';
 import { useModals } from '../context/ModalContext.jsx';
+import { initAnalytics } from '../config/analytics.ts';
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -34,11 +35,18 @@ export default function Layout() {
     closeJobModal,
   } = useModals();
 
+  useEffect(() => {
+    initAnalytics();
+  }, []);
+
   return (
     <div className="site-shell">
+      <a className="skip-link" href="#main-content">
+        Skip to main content
+      </a>
       <ScrollToTop />
       <Header />
-      <main className="site-main">
+      <main id="main-content" className="site-main">
         <Outlet />
       </main>
       <Footer />
@@ -54,7 +62,7 @@ export default function Layout() {
         />
       )}
 
-      <Link className="floating-contact" to="/contact" aria-label="Contact us">
+      <Link className="floating-contact" to="/contact-us" aria-label="Contact us">
         <Headphones size={20} />
       </Link>
     </div>
