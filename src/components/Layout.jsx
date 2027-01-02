@@ -1,12 +1,13 @@
 import React, { useEffect } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
-import { Headphones } from 'lucide-react';
+import { Headphones, MessageCircle } from 'lucide-react';
 import Header from './Header.jsx';
 import Footer from './Footer.jsx';
 import CandidateModal from './CandidateModal.jsx';
 import JobDetailsModal from './JobDetailsModal.jsx';
 import { useModals } from '../context/ModalContext.jsx';
 import { initAnalytics } from '../config/analytics.ts';
+import { buildWhatsappChatUrl, siteConfig } from '../config/siteConfig.ts';
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -62,7 +63,19 @@ export default function Layout() {
         />
       )}
 
-      <Link className="floating-contact" to="/contact-us" aria-label="Contact us">
+      {buildWhatsappChatUrl(`Hello ${siteConfig.brandName}, I would like to connect.`) && (
+        <a
+          className="floating-whatsapp"
+          href={buildWhatsappChatUrl(`Hello ${siteConfig.brandName}, I would like to connect.`)}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Chat on WhatsApp"
+          title="Chat on WhatsApp"
+        >
+          <MessageCircle size={20} />
+        </a>
+      )}
+      <Link className="floating-contact" to="/contact-us" aria-label="Contact us" title="Contact us">
         <Headphones size={20} />
       </Link>
     </div>

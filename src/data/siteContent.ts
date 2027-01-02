@@ -479,27 +479,71 @@ export const trustPillars = [
   },
 ];
 
+/**
+ * Top 15 Private BFSI & Insurance Partner Brands displayed in the slow horizontal marquee.
+ *
+ * All local logo files live inside `public/images/partners/` — replace any file or update
+ * the `logo` path below anytime. Ensure you only display marks you are authorised to use.
+ */
+export const associatedPartners = [
+  { id: 'hdfc-bank', name: 'HDFC Bank', short: 'HDFC', category: 'Private Banking', accent: '#004C8F', logo: '/images/partners/hdfc-bank.svg' },
+  { id: 'lic-india', name: 'LIC of India', short: 'LIC', category: 'Life Insurance', accent: '#003A8F', logo: '/images/partners/lic-india.svg' },
+  { id: 'icici-bank', name: 'ICICI Bank', short: 'ICICI', category: 'Private Banking', accent: '#F37021', logo: '/images/partners/icici-bank.svg' },
+  { id: 'hdfc-life', name: 'HDFC Life', short: 'HDFC', category: 'Life Insurance', accent: '#004C8F', logo: '/images/partners/hdfc-life.svg' },
+  { id: 'sbi-life', name: 'SBI Life Insurance', short: 'SBI', category: 'Life Insurance', accent: '#0072BC', logo: '/images/partners/sbi-life.svg' },
+  { id: 'axis-bank', name: 'Axis Bank', short: 'AXIS', category: 'Private Banking', accent: '#97144D', logo: '/images/partners/axis-bank.svg' },
+  { id: 'icici-lombard', name: 'ICICI Lombard', short: 'IL', category: 'General Insurance', accent: '#B02A30', logo: '/images/partners/icici-lombard.svg' },
+  { id: 'kotak-bank', name: 'Kotak Mahindra Bank', short: 'KOTAK', category: 'Private Banking', accent: '#ED1C24', logo: '/images/partners/kotak-bank.svg' },
+  { id: 'tata-aia', name: 'Tata AIA Life', short: 'AIA', category: 'Life Insurance', accent: '#004F9F', logo: '/images/partners/tata-aia.png' },
+  { id: 'bajaj-finserv', name: 'Bajaj Finserv', short: 'BAJAJ', category: 'Financial Services', accent: '#0056A6', logo: '/images/partners/bajaj-finserv.svg' },
+  { id: 'bajaj-allianz', name: 'Bajaj Allianz', short: 'BA', category: 'Insurance', accent: '#0056A6', logo: '/images/partners/bajaj-allianz.svg' },
+  { id: 'indusind-bank', name: 'IndusInd Bank', short: 'IB', category: 'Private Banking', accent: '#8B1E2B', logo: '/images/partners/indusind-bank.svg' },
+  { id: 'max-life', name: 'Max Life Insurance', short: 'MAX', category: 'Life Insurance', accent: '#1D428A', logo: '/images/partners/max-life.svg' },
+  { id: 'star-health', name: 'Star Health Insurance', short: 'STAR', category: 'Health Insurance', accent: '#0A5EA8', logo: '/images/partners/star-health.svg' },
+  { id: 'hdfc-ergo', name: 'HDFC ERGO', short: 'ERGO', category: 'General Insurance', accent: '#D71920', logo: '/images/partners/hdfc-ergo.png' },
+];
+
+/**
+ * Testimonials displayed on the Home page.
+ *
+ * HOW TO CHANGE IMAGES:
+ * - Option A: Replace the files inside `public/images/testimonials/` keeping the same filenames.
+ * - Option B: Change the `image` path below to any new file in `public/images/testimonials/`
+ *   (or an external image URL). Update `role`, `sector`, and `quote` anytime.
+ */
 export const sampleTestimonials = [
   {
+    id: 'testimonial-1',
     label: 'Sample Placeholder · Employer Perspective',
     quote:
       'Sample feedback: Clear role intake, well-aligned shortlists and responsive coordination throughout our regional hiring cycle.',
     role: 'Hiring Manager (Illustrative)',
     sector: 'BFSI Sector',
+    image: '/images/testimonials/testimonial-1.jpg',
+    imageAlt: 'Portrait placeholder for hiring manager testimonial',
+    initials: 'HM',
   },
   {
+    id: 'testimonial-2',
     label: 'Sample Placeholder · Candidate Perspective',
     quote:
       'Sample feedback: Honest communication about the role expectations, salary band and interview timeline helped me prepare with confidence.',
     role: 'Banking Professional (Illustrative)',
     sector: 'Retail Banking',
+    image: '/images/testimonials/testimonial-2.jpg',
+    imageAlt: 'Portrait placeholder for banking professional testimonial',
+    initials: 'BP',
   },
   {
+    id: 'testimonial-3',
     label: 'Sample Placeholder · Employer Perspective',
     quote:
       'Sample feedback: A practical recruitment partner who understands how to screen both technical accuracy and customer-service readiness.',
     role: 'HR Team Member (Illustrative)',
     sector: 'Multi-Industry Client',
+    image: '/images/testimonials/testimonial-3.jpg',
+    imageAlt: 'Portrait placeholder for HR team member testimonial',
+    initials: 'HR',
   },
 ];
 

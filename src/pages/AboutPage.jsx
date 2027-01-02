@@ -82,7 +82,7 @@ export default function AboutPage() {
               <HeartHandshake size={22} />
             </span>
             <span className="eyebrow light-eyebrow">OUR MISSION</span>
-            <h3>Connecting the right talent with the right opportunities.</h3>
+            <h3 style={{ color: 'white' }}>Connecting the right talent with the right opportunities.</h3>
             <p>
               To simplify hiring through structured screening, transparent communication and responsive coordination — helping businesses build strong teams and candidates advance their careers confidently.
             </p>
@@ -179,27 +179,7 @@ export default function AboutPage() {
       </section>
 
       {/* Recruitment Process */}
-      <section className="section soft-bg">
-        <div className="container">
-          <div className="section-heading">
-            <div>
-              <span className="eyebrow">RECRUITMENT PROCESS</span>
-              <h2>
-                Five steps from <em>brief to onboarding.</em>
-              </h2>
-            </div>
-          </div>
-          <div className="timeline-grid timeline-grid-light">
-            {recruitmentProcess.map((step) => (
-              <div key={step.step} className="timeline-card timeline-card-light">
-                <span className="timeline-num">{step.step}</span>
-                <h3>{step.title}</h3>
-                <p>{step.description}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+
     </>
   );
 }

@@ -1,12 +1,36 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, ShieldAlert } from 'lucide-react';
+import {
+  ArrowUpRight,
+  Facebook,
+  Instagram,
+  Linkedin,
+  Mail,
+  MessageCircle,
+  Phone,
+  ShieldAlert,
+  Youtube,
+} from 'lucide-react';
 import Brand from './Brand.jsx';
-import { siteConfig } from '../config/siteConfig.ts';
+import {
+  buildMailtoUrl,
+  buildTelUrl,
+  buildWhatsappChatUrl,
+  formatDisplayPhone,
+  siteConfig,
+} from '../config/siteConfig.ts';
 
 export default function Footer() {
-  const phoneDisplay = siteConfig.contact.phone || siteConfig.contact.phonePlaceholder;
+  const phoneDisplay = formatDisplayPhone();
   const emailDisplay = siteConfig.contact.email || siteConfig.contact.emailPlaceholder;
+  const telUrl = buildTelUrl();
+  const mailtoUrl = buildMailtoUrl(
+    `Enquiry — ${siteConfig.brandName}`,
+    `Hello ${siteConfig.brandName},\n\nI would like to connect regarding `
+  );
+  const whatsappUrl = buildWhatsappChatUrl(
+    `Hello ${siteConfig.brandName}, I would like to connect with your team.`
+  );
 
   return (
     <footer className="footer">
@@ -18,19 +42,103 @@ export default function Footer() {
               Established in {siteConfig.establishedYear}, connecting employers with qualified talent across multiple industries with strong specialisation in BFSI.
             </p>
             <div className="footer-location">{siteConfig.contact.address}</div>
-            <div className="footer-location" style={{ marginTop: 6, color: '#cbd5e1', fontWeight: 400 }}>
-              {phoneDisplay} · {emailDisplay}
-            </div>
-            <div className="footer-socials" aria-label="Social media placeholders">
-              {siteConfig.social.linkedin ? (
-                <a className="footer-social-pill" href={siteConfig.social.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            <div className="footer-contact-links">
+              {telUrl ? (
+                <a className="footer-contact-link" href={telUrl} aria-label={`Call ${phoneDisplay}`}>
+                  <Phone size={13} /> <span>{phoneDisplay}</span>
+                </a>
               ) : (
-                <span className="footer-social-pill">LinkedIn (Coming soon)</span>
+                <span className="footer-contact-link is-muted">
+                  <Phone size={13} /> <span>{phoneDisplay}</span>
+                </span>
               )}
-              {siteConfig.social.instagram ? (
-                <a className="footer-social-pill" href={siteConfig.social.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>
+              {mailtoUrl ? (
+                <a className="footer-contact-link" href={mailtoUrl} aria-label={`Email ${emailDisplay}`}>
+                  <Mail size={13} /> <span>{emailDisplay}</span>
+                </a>
               ) : (
-                <span className="footer-social-pill">Instagram (Coming soon)</span>
+                <span className="footer-contact-link is-muted">
+                  <Mail size={13} /> <span>{emailDisplay}</span>
+                </span>
+              )}
+            </div>
+            <div className="footer-action-icons" aria-label="Quick contact actions">
+              {telUrl && (
+                <a className="footer-icon-btn" href={telUrl} title={`Call ${phoneDisplay}`} aria-label="Call us">
+                  <Phone size={15} /> <span>Call</span>
+                </a>
+              )}
+              {mailtoUrl && (
+                <a className="footer-icon-btn" href={mailtoUrl} title={`Email ${emailDisplay}`} aria-label="Email us">
+                  <Mail size={15} /> <span>Email</span>
+                </a>
+              )}
+              {whatsappUrl && (
+                <a
+                  className="footer-icon-btn is-whatsapp"
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Chat on WhatsApp"
+                  aria-label="WhatsApp chat"
+                >
+                  <MessageCircle size={15} /> <span>WhatsApp</span>
+                </a>
+              )}
+            </div>
+            <div className="footer-social-icons" aria-label="Social media links">
+              {[
+                { key: 'linkedin', label: 'LinkedIn', href: siteConfig.social.linkedin, Icon: Linkedin },
+                { key: 'instagram', label: 'Instagram', href: siteConfig.social.instagram, Icon: Instagram },
+                { key: 'facebook', label: 'Facebook', href: siteConfig.social.facebook, Icon: Facebook },
+                { key: 'youtube', label: 'YouTube', href: siteConfig.social.youtube, Icon: Youtube },
+              ].map(({ key, label, href, Icon }) =>
+                href ? (
+                  <a
+                    key={key}
+                    className={`footer-social-icon is-${key}`}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    title={label}
+                  >
+                    <Icon size={16} />
+                  </a>
+                ) : (
+                  <span
+                    key={key}
+                    className="footer-social-icon is-placeholder"
+                    title={`${label} (Coming soon)`}
+                    aria-label={`${label} (Coming soon)`}
+                  >
+                    <Icon size={16} />
+                  </span>
+                )
+              )}
+              {siteConfig.social.x ? (
+                <a
+                  className="footer-social-icon is-x"
+                  href={siteConfig.social.x}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="X"
+                  title="X"
+                >
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                  </svg>
+                </a>
+              ) : (
+                <span
+                  className="footer-social-icon is-placeholder"
+                  title="X (Coming soon)"
+                  aria-label="X (Coming soon)"
+                >
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                  </svg>
+                </span>
               )}
             </div>
           </div>

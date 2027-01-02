@@ -507,7 +507,102 @@ textarea:focus-visible {
   color: var(--muted);
 }
 
-/* Google Map placeholder */
+/* Google Map Embed */
+.map-embed-wrap {
+  width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: #eef3f9;
+  box-shadow: 0 10px 28px rgba(20, 45, 80, 0.06);
+}
+.map-embed-wrap iframe {
+  display: block;
+  width: 100%;
+  height: 450px;
+  border: 0;
+}
+@media (max-width: 760px) {
+  .map-embed-wrap iframe {
+    height: 320px;
+  }
+}
+
+/* Franchise Enquiry Band (Contact Page above Footer) */
+.franchise-section {
+  background: linear-gradient(135deg, #142d50 0%, #243b53 100%);
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+}
+.franchise-grid {
+  display: grid;
+  grid-template-columns: 0.92fr 1.08fr;
+  gap: 44px;
+  align-items: start;
+}
+.franchise-copy h2 {
+  color: #fff;
+  font-size: clamp(28px, 3.6vw, 40px);
+  line-height: 1.18;
+  margin: 12px 0 14px;
+}
+.franchise-copy h2 em {
+  font-style: normal;
+  color: #ff9f4b;
+}
+.franchise-copy > p {
+  color: #ccd8e6;
+  font-size: 14px;
+  line-height: 1.75;
+  margin: 0 0 26px;
+}
+.franchise-highlights {
+  display: grid;
+  gap: 14px;
+}
+.franchise-highlight-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.franchise-highlight-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  background: rgba(245, 130, 32, 0.18);
+  color: #ffad69;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.franchise-highlight-item strong {
+  display: block;
+  font-size: 13.5px;
+  color: #fff;
+  margin-bottom: 2px;
+}
+.franchise-highlight-item small {
+  display: block;
+  font-size: 12px;
+  color: #c5d4e6;
+  line-height: 1.5;
+}
+.franchise-form-card {
+  color: var(--body-ink);
+  box-shadow: 0 20px 48px rgba(8, 20, 36, 0.28);
+}
+@media (max-width: 960px) {
+  .franchise-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+}
+
 .map-placeholder {
   background: #eef3f9;
   border: 1px dashed #b9c7d9;
@@ -539,6 +634,115 @@ textarea:focus-visible {
   margin: 0 0 14px;
 }
 
+/* Footer Direct Contact Links & Action Icon Buttons */
+.footer-contact-links {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+.footer-contact-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.5px;
+  color: #e2e8f0;
+  text-decoration: none;
+  transition: color 0.16s ease;
+  word-break: break-word;
+}
+.footer-contact-link svg {
+  color: #ff9f4b;
+  flex-shrink: 0;
+}
+a.footer-contact-link:hover {
+  color: #ff9f4b;
+}
+.footer-contact-link.is-muted {
+  color: #94a3b8;
+}
+.footer-action-icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.footer-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+.footer-icon-btn:hover {
+  background: var(--orange);
+  border-color: var(--orange);
+  transform: translateY(-1px);
+}
+.footer-icon-btn.is-whatsapp:hover {
+  background: #16a34a;
+  border-color: #16a34a;
+}
+
+/* Clickable Contact Info Items & Hover */
+.contact-item-link {
+  text-decoration: none;
+  color: inherit;
+  border-radius: 10px;
+  transition: background 0.16s ease, transform 0.16s ease;
+}
+.contact-item-link:hover {
+  transform: translateY(-1px);
+}
+.contact-item-link:hover b {
+  color: var(--orange);
+}
+a.direct-contact-card {
+  text-decoration: none;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+a.direct-contact-card:hover {
+  transform: translateY(-2px);
+  border-color: #f5b982;
+  box-shadow: 0 10px 22px rgba(20, 45, 80, 0.12);
+}
+
+/* Floating WhatsApp Quick Action */
+.floating-whatsapp {
+  position: fixed;
+  right: 22px;
+  bottom: 84px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #16a34a;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  z-index: 45;
+  box-shadow: 0 10px 24px rgba(22, 163, 74, 0.35);
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+.floating-whatsapp:hover {
+  background: #15803d;
+  transform: translateY(-2px);
+}
+@media (max-width: 760px) {
+  .floating-whatsapp {
+    right: 16px;
+    bottom: 74px;
+    width: 44px;
+    height: 44px;
+  }
+}
+
 /* Footer Fraud Awareness Notice */
 .footer-fraud-notice {
   margin-top: 24px;
@@ -557,6 +761,53 @@ textarea:focus-visible {
   color: #ff9f4b;
   flex-shrink: 0;
   margin-top: 2px;
+}
+.footer-social-icons {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+.footer-social-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #e2e8f0;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  text-decoration: none;
+  transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+a.footer-social-icon:hover {
+  color: #fff;
+  transform: translateY(-2px);
+}
+a.footer-social-icon.is-linkedin:hover {
+  background: #0a66c2;
+  border-color: #0a66c2;
+}
+a.footer-social-icon.is-instagram:hover {
+  background: linear-gradient(135deg, #f58529 0%, #dd2a7b 55%, #8134af 100%);
+  border-color: #dd2a7b;
+}
+a.footer-social-icon.is-facebook:hover {
+  background: #1877f2;
+  border-color: #1877f2;
+}
+a.footer-social-icon.is-youtube:hover {
+  background: #ff0000;
+  border-color: #ff0000;
+}
+a.footer-social-icon.is-x:hover {
+  background: #0f172a;
+  border-color: #94a3b8;
+}
+.footer-social-icon.is-placeholder {
+  opacity: 0.52;
+  cursor: default;
 }
 .footer-socials {
   display: flex;

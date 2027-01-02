@@ -19,9 +19,21 @@ import {
   coreServices,
   recruitmentProcess,
 } from '../data/siteContent.ts';
-import { buildWhatsappChatUrl, siteConfig } from '../config/siteConfig.ts';
+import {
+  buildMailtoUrl,
+  buildTelUrl,
+  buildWhatsappChatUrl,
+  formatDisplayPhone,
+  siteConfig,
+} from '../config/siteConfig.ts';
 
 export default function HireTalentPage() {
+  const telUrl = buildTelUrl();
+  const phoneDisplay = formatDisplayPhone();
+  const mailtoUrl = buildMailtoUrl(
+    `Hiring Requirement — ${siteConfig.brandName}`,
+    `Hello ${siteConfig.brandName},\n\nWe would like to discuss a hiring requirement for our organisation.\n\nCompany:\nRole(s):\nLocation:\nNumber of Positions:\n`
+  );
   const whatsappUrl = buildWhatsappChatUrl(
     `Hello ${siteConfig.brandName}, we would like to discuss a hiring requirement.`
   );
@@ -67,11 +79,11 @@ export default function HireTalentPage() {
             </div>
 
             <div className="direct-contact-grid">
-              {siteConfig.contact.phone ? (
-                <a className="direct-contact-card" href={`tel:${siteConfig.contact.phone}`}>
+              {telUrl ? (
+                <a className="direct-contact-card" href={telUrl}>
                   <Phone size={17} />
                   <b>Call Now</b>
-                  <small>{siteConfig.contact.phone}</small>
+                  <small>{phoneDisplay}</small>
                 </a>
               ) : (
                 <div className="direct-contact-card">
@@ -81,8 +93,8 @@ export default function HireTalentPage() {
                 </div>
               )}
 
-              {siteConfig.contact.email ? (
-                <a className="direct-contact-card" href={`mailto:${siteConfig.contact.email}`}>
+              {mailtoUrl ? (
+                <a className="direct-contact-card" href={mailtoUrl}>
                   <Mail size={17} />
                   <b>Email Us</b>
                   <small>{siteConfig.contact.email}</small>
@@ -104,7 +116,7 @@ export default function HireTalentPage() {
                 >
                   <MessageCircle size={17} />
                   <b>WhatsApp Chat</b>
-                  <small>Click-to-chat (manual send)</small>
+                  <small>Start instant chat</small>
                 </a>
               ) : (
                 <div className="direct-contact-card">
@@ -114,9 +126,7 @@ export default function HireTalentPage() {
                 </div>
               )}
             </div>
-            <p style={{ fontSize: 10.5, color: '#9eb4cb', marginTop: 10, lineHeight: 1.55 }}>
-              Note: A WhatsApp click-to-chat link requires the sender to press Send manually. Automatic notifications will be handled separately via WhatsApp Business Cloud API through the Cloudflare Worker.
-            </p>
+
           </div>
 
           <div className="employer-form-card">

@@ -25,6 +25,7 @@ import { useModals } from '../context/ModalContext.jsx';
 import { jobFilterOptions, mockJobs } from '../data/mockJobs.ts';
 import {
   allIndustries,
+  associatedPartners,
   bfsiSpecialisations,
   coreServices,
   insightArticles,
@@ -508,11 +509,77 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Our Associated Partners — Rotating BFSI Logos Marquee */}
+      <section className="section partners-section" aria-label="Our Associated Partners">
+        <div className="container">
+          <div className="section-heading centered-heading" style={{ marginBottom: 28 }}>
+            <span className="eyebrow">BFSI NETWORK</span>
+            <h2>
+              Our Associated <em>Partners.</em>
+            </h2>
+            <p className="muted-sub">
+              Leading Indian Banking, Financial Services and Insurance organisations representing our core hiring domain.
+            </p>
+          </div>
+        </div>
+        <div className="partners-marquee" role="region" aria-label="Scrolling BFSI partner logos">
+          <div className="partners-track">
+            {[0, 1].map((dupIdx) => (
+              <div
+                key={dupIdx}
+                className="partners-group"
+                aria-hidden={dupIdx === 1 ? 'true' : undefined}
+              >
+                {associatedPartners.map((partner) => (
+                  <div
+                    key={`${dupIdx}-${partner.id}`}
+                    className="partner-logo-card"
+                    title={`${partner.name} · ${partner.category}`}
+                  >
+                    {partner.logo ? (
+                      <img
+                        src={partner.logo}
+                        alt={partner.name}
+                        className="partner-logo-img"
+                        loading="lazy"
+                        decoding="async"
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                          const fallback = e.currentTarget.nextElementSibling;
+                          if (fallback) fallback.style.display = 'flex';
+                        }}
+                      />
+                    ) : null}
+                    <div
+                      className="partner-fallback-wrap"
+                      style={{ display: partner.logo ? 'none' : 'flex' }}
+                    >
+                      <span
+                        className="partner-monogram"
+                        style={{ background: partner.accent }}
+                      >
+                        {partner.short}
+                      </span>
+                      <div className="partner-meta">
+                        <strong>{partner.name}</strong>
+                        <small>{partner.category}</small>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="container" style={{ textAlign: 'center', marginTop: 14 }}>
+        </div>
+      </section>
+
       {/* J. Testimonials (Clearly Labelled Sample Content) */}
       <section className="section testimonials-section">
         <div className="container">
           <div className="section-heading centered-heading">
-            <span className="eyebrow">SAMPLE TESTIMONIALS</span>
+            <span className="eyebrow">TESTIMONIALS</span>
             <h2>
               Illustrative feedback <em>placeholders.</em>
             </h2>
@@ -522,12 +589,39 @@ export default function HomePage() {
           </div>
           <div className="testimonial-grid">
             {sampleTestimonials.map((item) => (
-              <blockquote key={item.role + item.sector} className="testimonial-card">
+              <blockquote key={item.id || item.role + item.sector} className="testimonial-card">
                 <span className="testimonial-type">{item.label}</span>
                 <p>&ldquo;{item.quote}&rdquo;</p>
                 <footer>
-                  <b>{item.role}</b>
-                  <small>{item.sector}</small>
+                  <div className="testimonial-avatar-wrap">
+                    {item.image ? (
+                      <img
+                        src={item.image}
+                        alt={item.imageAlt || item.role}
+                        className="testimonial-avatar"
+                        loading="lazy"
+                        decoding="async"
+                        width="52"
+                        height="52"
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                          const fallback = e.currentTarget.nextElementSibling;
+                          if (fallback) fallback.style.display = 'grid';
+                        }}
+                      />
+                    ) : null}
+                    <span
+                      className="testimonial-avatar-fallback"
+                      style={{ display: item.image ? 'none' : 'grid' }}
+                      aria-hidden="true"
+                    >
+                      {item.initials || 'MJ'}
+                    </span>
+                  </div>
+                  <div>
+                    <b>{item.role}</b>
+                    <small>{item.sector}</small>
+                  </div>
                 </footer>
               </blockquote>
             ))}
