@@ -1,11 +1,4 @@
 node_modules/
 dist/
-.env
-.env.*
-!.env.example
 .DS_Store
 .vscode/
-.private_uploads/
-server/.private_uploads/
-server/.env
-server/.env.example
